@@ -230,6 +230,19 @@
     `[lmu, rf2, acc, ac, acevo, acrally, iracing, dirt]`, `GameId::DirtRally2` (`dirt_rally2`), tests
     `dirt_frames.rs` (15) et `games_dirt.rs`, script `packaging/bump-version.py` (le numéro de
     version partout où il est écrit). Décisions : ADR 0020 § J ; sécurité : SECURITY-MODEL §5 bis-5.
+    Publication : CI n° 47994371828 (8 déc.), release `v1.15.0` (installeur, archives du serveur,
+    `latest.json`), images `1.15.0` et `latest` dans le registre ; tous les jobs verts sous Linux
+    et Windows (les essais sur de vrais datagrammes passent sous Windows), iOS et Android aussi ;
+    seul le contrôle informatif des dépendances est rouge.
+    **Dépendances mises à jour le 8 déc., après la 1.15.0, PAS ENCORE PUBLIÉES** (ce contrôle
+    signalait des correctifs désormais disponibles) : `serde_json` 1.0.157 (RUSTSEC-2026-0649 et
+    -0650 : un JSON très imbriqué pouvait faire déborder la pile), `url` 2.5.9 avec
+    `form_urlencoded` 1.2.3 (RUSTSEC-2026-0592, attendu depuis le 22 nov.), `cookie` 0.18.3
+    (RUSTSEC-2026-0594), `parquet` et `arrow-*` 59.3.3 (RUSTSEC-2026-0595 ; Corde n'écrit pas de
+    Parquet chiffré), dans les deux fichiers de verrouillage ; 568 essais Rust verts avec. **À
+    publier avec la prochaine version** (ajouter une ligne « mises à jour de sécurité des
+    bibliothèques » à sa section du journal) ; si le calendrier n'est pas prêt le 9 déc., publier
+    une 1.15.1 pour elles seules.
     - **Ce que le pilote doit faire** : ajouter dans
       `Documents\My Games\DiRT Rally 2.0\hardwaresettings\hardware_settings_config.xml`, sous la ligne
       `<udp enabled=…`, la ligne `<udp enabled="true" extradata="3" ip="127.0.0.1" port="20780"
