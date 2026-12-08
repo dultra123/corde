@@ -260,6 +260,12 @@
       lien. Vérifier aussi que le lecteur de lmu.tools tient toujours (sa page de référence dans
       les essais s'appelle `lmutools-assumed.html` : jamais confrontée à la vraie page ici).
     - **(b) toujours en attente** : il n'a pas écrit « c'est fait ».
+    - **Publication de la 1.15.1** : release `v1.15.1` le 8 déc. à 18:12 UTC (8 fichiers), images
+      `1.15.1` et `latest` ; tous les jobs verts, **y compris le contrôle des dépendances** (plus
+      aucun avis ouvert) ; Android vert, iOS en cours à l'heure de cette note. 575 essais Rust,
+      664 essais de l'interface. Fiche de présentation et guide des jeux synchronisés dans le
+      projet claude.ai ; pas les autres documents (TESTING-ON-PC, SERVEUR, SYNOLOGY, ANDROID,
+      IOS, ARCHITECTURE, sécurité).
     **DiRT Rally 2.0 : publié en 1.15.0 (8 déc.), expérimental, rien n'est vérifié face au jeu.**
     Crate `corde-dirt` (`packet.rs`, `convert.rs`, `source.rs`, `capture.rs`, `fake.rs`), outil
     `dirt-probe` (`--port`, `--seconds`, `--dump`, `--read FICHIER [--csv]`), exemple `fake-dirt`,
