@@ -1,6 +1,6 @@
 # Corde — fiche de présentation
 
-> À jour pour la **version 1.15.0** (8 décembre 2026). Cette fiche rassemble, en un seul endroit, ce qu'il
+> À jour pour la **version 1.15.1** (8 décembre 2026). Cette fiche rassemble, en un seul endroit, ce qu'il
 > faut pour présenter Corde (site, page de présentation, annonce) : ce qu'elle fait, où elle tourne, ce qui
 > est nouveau, ce qui arrive, les images et les liens. Elle ne dit que ce qui existe ; le détail et l'état
 > exact de chaque partie sont dans le [README](../README.md) et dans [STATUS.md](STATUS.md).
@@ -27,7 +27,7 @@ Le nom vient du **point de corde** : l'endroit où la trajectoire idéale touche
 
 | | |
 |---|---|
-| Version actuelle | **1.15.0** (8 décembre 2026) |
+| Version actuelle | **1.15.1** (8 décembre 2026) |
 | Prix | Gratuit |
 | Licence | Logiciel libre, GPL-3.0-or-later ; code source public |
 | Jeux | Le Mans Ultimate (complet, vérifié) ; Assetto Corsa Competizione (expérimental, depuis la 1.7.0) ; Assetto Corsa (expérimental, depuis la 1.8.0) ; iRacing (expérimental, depuis la 1.9.0) ; Assetto Corsa EVO (expérimental, depuis la 1.11.0) ; Assetto Corsa Rally (expérimental, depuis la 1.12.0) ; rFactor 2 (expérimental, depuis la 1.13.0) ; DiRT Rally 2.0 (expérimental, depuis la 1.15.0). Détection automatique. Détail : [JEUX.md](JEUX.md) |
@@ -226,8 +226,10 @@ Images : `profil.png`, `resultat-course.png`.
 Le planning en ligne de Le Mans Ultimate : courses quotidiennes, hebdomadaires, événements spéciaux,
 championnats, avec circuit, durée, catégories et niveaux SR / DR requis. Tu choisis tes départs ; Corde
 affiche le compte à rebours et te prévient avant le départ, sur le PC et sur le téléphone. L'inscription se
-fait toujours dans le jeu. Le planning est désactivé par défaut ; une fois activé, Corde lit deux pages
-publiques (racecontrol.gg et lmu.tools), sans compte. Planning non officiel.
+fait dans le jeu ou, depuis sa mise à jour 1.5, sur le site officiel : Corde y renvoie par un lien, elle ne
+s'inscrit jamais à ta place. Le planning est désactivé par défaut ; une fois activé, Corde lit deux pages
+publiques (racecontrol.gg et lmu.tools), sans compte, et seulement si ces sites l'acceptent (elle suit
+leur fichier `robots.txt`). Planning non officiel.
 
 Nouveau en 1.6.0 : **« Mes courses » te suivent d'un appareil à l'autre.** Le PC, le serveur Corde et
 l'application du téléphone s'échangent les courses choisies et retirées : choisie sur le PC, elle est dans
@@ -299,6 +301,9 @@ redémarrer. Chaque version est signée et vérifiée avant l'installation ; rie
 
 ## Nouveautés
 
+- **1.15.1 (8 décembre 2026)** — Courses : un lien pour s'inscrire sur le site officiel (possible depuis
+  la mise à jour 1.5 du jeu) ; Corde suit désormais la consigne que chaque site donne aux programmes avant
+  de lire sa page ; mises à jour de sécurité de bibliothèques.
 - **1.15.0 (8 décembre 2026)** — un huitième jeu, en version expérimentale : DiRT Rally 2.0 (direct,
   enregistrement, chaque passage d'une spéciale compté comme un tour). Une ligne à ajouter une fois dans
   un fichier de réglages du jeu ; Corde écoute sur le PC seulement.

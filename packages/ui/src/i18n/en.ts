@@ -949,7 +949,7 @@ export const en: Record<TranslationKey, string> = {
   // Online races
   "races.title": "Online races",
   "races.subtitle": "Le Mans Ultimate's online schedule, your races and their reminders.",
-  "races.subtitle.read": "Schedule read on {when}. You sign up in the game.",
+  "races.subtitle.read": "Schedule read on {when}. You sign up in the game or on RaceControl.gg.",
   "races.refresh": "Refresh",
   "races.refreshHint": "Read both sites again (at most once a minute)",
   "races.loading": "Reading the schedule…",
@@ -1061,14 +1061,21 @@ export const en: Record<TranslationKey, string> = {
   "races.off.remote": "Turn the schedule on from the PC that runs Corde.",
   "races.unreadable.title": "The {site} page could not be read",
   "races.unreadable.body":
-    "No race was recognised in it: the site may have changed. A copy is kept in {file} (data folder) to adapt Corde.",
+    'No race was recognised in it: the site may have changed. A copy is kept in {file} (data folder) to adapt Corde, which now reads this page again only every 6 hours (or when you tap "Refresh").',
+  "races.refused.title": "{site} asks programs not to read its page",
+  "races.refused.body":
+    "Corde follows that request (the site's robots.txt file): it does not read this page. The schedule shown comes from the other source.",
+  "races.register": "Sign up on RaceControl.gg ↗",
+  "races.register.hint":
+    "You sign up for a race on the site or in the game, with your account. Corde opens the site; it never signs up for you, it reminds you of the start.",
   "races.sourceError.title": "{site} unreachable",
   "races.sourceError.stale": "showing the schedule of {time}",
   "races.openSite": "Open {site}",
   "races.none.title": "No race found",
   "races.none.body": "Neither site gave anything for now. Try again in a few minutes.",
   "races.error.full": "You already picked 50 races: remove some first.",
-  "races.foot.join": "You sign up in the game: launch LMU and join the race (Multiplayer).",
+  "races.foot.join":
+    "You sign up in the game (Multiplayer) or, since its 1.5 update, on RaceControl.gg.",
   "races.foot.sources": "Sources:",
   "races.foot.unofficial": "Unofficial schedule, read from public pages.",
   "races.banner.label": "Race reminders",
@@ -1278,7 +1285,7 @@ export const en: Record<TranslationKey, string> = {
   "races.hubLink.hint": "(your picked races are the same there)",
   // iPhone application (apps/mobile)
   "races.unreadable.bodyPhone":
-    "No race was recognised in it: the site may have changed. Open the site to check, and report it on the project page.",
+    'No race was recognised in it: the site may have changed. Open the site to check, and report it on the project page. Corde now reads this page again only every 6 hours (or when you tap "Refresh").',
   "races.reminders.hintPhone":
     "An iPhone notification for every reminder, even with the app closed or the phone locked.",
   "races.off.bodyPhone":
@@ -1290,6 +1297,9 @@ export const en: Record<TranslationKey, string> = {
   "mobile.schedule.err.redirectAway": "redirection to another site refused",
   "mobile.schedule.err.notText": "unexpected answer (not a page)",
   "mobile.schedule.err.tooBig": "page too large (over 3 MiB)",
+  "mobile.schedule.err.robots": "the site asks programs not to read this page (robots.txt)",
+  "mobile.schedule.err.robotsDown":
+    "the site's robots.txt file cannot be reached ({why}): the page is not read meanwhile",
   "mobile.notif.in": "Start in {n} min",
   "mobile.notif.now": "Time to start",
   "mobile.notif.eve": "Tomorrow: special event",

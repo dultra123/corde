@@ -30,6 +30,7 @@
 
 pub mod merge;
 pub mod reminders;
+pub mod robots;
 pub mod sources;
 pub mod store;
 

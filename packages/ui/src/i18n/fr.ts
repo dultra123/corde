@@ -990,7 +990,8 @@ export const fr = {
   // Online races (page « Courses », reminders)
   "races.title": "Courses en ligne",
   "races.subtitle": "Le planning en ligne de Le Mans Ultimate, tes courses et leurs rappels.",
-  "races.subtitle.read": "Planning lu sur {when}. L'inscription se fait dans le jeu.",
+  "races.subtitle.read":
+    "Planning lu sur {when}. L'inscription se fait dans le jeu ou sur RaceControl.gg.",
   "races.refresh": "Actualiser",
   "races.refreshHint": "Relire les deux sites (au plus une fois par minute)",
   "races.loading": "Lecture du planning…",
@@ -1105,7 +1106,13 @@ export const fr = {
   "races.off.remote": "Active le planning depuis le PC qui fait tourner Corde.",
   "races.unreadable.title": "La page de {site} n'a pas pu être lue",
   "races.unreadable.body":
-    "Aucune course n'y a été reconnue : le site a peut-être changé. Une copie est gardée dans {file} (dossier de données) pour adapter Corde.",
+    "Aucune course n'y a été reconnue : le site a peut-être changé. Une copie est gardée dans {file} (dossier de données) pour adapter Corde, qui ne relit plus cette page que toutes les 6 heures (ou quand tu touches « Actualiser »).",
+  "races.refused.title": "{site} demande aux programmes de ne pas lire sa page",
+  "races.refused.body":
+    "Corde respecte cette consigne (le fichier robots.txt du site) : elle ne lit pas cette page. Le planning affiché vient de l'autre source.",
+  "races.register": "S'inscrire sur RaceControl.gg ↗",
+  "races.register.hint":
+    "L'inscription à une course se fait sur le site ou dans le jeu, avec ton compte. Corde ouvre le site ; elle ne s'inscrit pas à ta place, elle te rappelle le départ.",
   "races.sourceError.title": "{site} injoignable",
   "races.sourceError.stale": "planning de {time} affiché",
   "races.openSite": "Ouvrir {site}",
@@ -1114,7 +1121,7 @@ export const fr = {
     "Les deux sites n'ont rien donné pour le moment. Réessaie dans quelques minutes.",
   "races.error.full": "Tu as déjà 50 courses choisies : retires-en d'abord.",
   "races.foot.join":
-    "L'inscription se fait dans le jeu : lance LMU et rejoins la course (Multijoueur).",
+    "L'inscription se fait dans le jeu (Multijoueur) ou, depuis sa mise à jour 1.5, sur RaceControl.gg.",
   "races.foot.sources": "Sources :",
   "races.foot.unofficial": "Planning non officiel, lu sur des pages publiques.",
   "races.banner.label": "Rappels de course",
@@ -1328,7 +1335,7 @@ export const fr = {
 
   // iPhone application (apps/mobile)
   "races.unreadable.bodyPhone":
-    "Aucune course n'y a été reconnue : le site a peut-être changé. Ouvre le site pour vérifier, et signale-le sur la page du projet.",
+    "Aucune course n'y a été reconnue : le site a peut-être changé. Ouvre le site pour vérifier, et signale-le sur la page du projet. Corde ne relit plus cette page que toutes les 6 heures (ou quand tu touches « Actualiser »).",
   "races.reminders.hintPhone":
     "Une notification de l'iPhone à chaque rappel, même application fermée ou téléphone verrouillé.",
   "races.off.bodyPhone":
@@ -1340,6 +1347,10 @@ export const fr = {
   "mobile.schedule.err.redirectAway": "redirection vers un autre site refusée",
   "mobile.schedule.err.notText": "réponse inattendue (pas une page)",
   "mobile.schedule.err.tooBig": "page trop grande (plus de 3 Mio)",
+  "mobile.schedule.err.robots":
+    "le site demande aux programmes de ne pas lire cette page (robots.txt)",
+  "mobile.schedule.err.robotsDown":
+    "le fichier robots.txt du site est injoignable ({why}) : la page n'est pas lue en attendant",
   "mobile.notif.in": "Départ dans {n} min",
   "mobile.notif.now": "C'est l'heure du départ",
   "mobile.notif.eve": "Demain : événement spécial",

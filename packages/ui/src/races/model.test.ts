@@ -55,6 +55,25 @@ describe("schedule from the server's pages", () => {
     expect(v.schedule?.races.filter((r) => r.cat === "daily")).toHaveLength(2);
   });
 
+  it("shows a page its site closes to robots as refused, not as unreadable", () => {
+    const data = sources(null, lmuTools);
+    const rc = data.sources[0];
+    if (!rc) throw new Error("source");
+    data.sources[0] = {
+      ...rc,
+      state: "refused",
+      fetched_at_ms: null,
+      error: "le site demande aux programmes de ne pas lire cette page (robots.txt)",
+    };
+    const v = buildSchedule(data);
+    expect(v.sources.map((s) => [s.id, s.state, s.unreadable, s.count])).toEqual([
+      ["racecontrol", "refused", false, 0],
+      ["lmutools", "ok", false, 7],
+    ]);
+    // The schedule is what the other source gives.
+    expect(v.schedule?.races).toHaveLength(7);
+  });
+
   it("has nothing when nothing was read", () => {
     const v = buildSchedule({ enabled: false, sources: [] });
     expect(v.schedule).toBeNull();

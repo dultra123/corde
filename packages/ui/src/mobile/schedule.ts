@@ -1,6 +1,7 @@
 import type { HttpResponse } from "@capacitor/core";
 import { t } from "../i18n";
 import type { RaceSources, SourceId, SourceSnapshot } from "../net/races-api";
+import { answerAllows, pathOf, type RobotsAnswer } from "../races/robots";
 import type { CookiesPort, HttpPort, LogPort } from "./ports";
 
 /**
@@ -18,7 +19,12 @@ import type { CookiesPort, HttpPort, LogPort } from "./ports";
  *   (native redirections are turned off: `disableRedirects`);
  * - `User-Agent: Corde/<version> (+https://github.com/dultra123/corde)`, `Accept: text/html`,
  *   `Accept-Language: en-GB,en;q=0.8`; the cookies a site may set are cleared after each page;
- * - nothing is read while the driver has not turned the schedule on.
+ * - nothing is read while the driver has not turned the schedule on;
+ * - **each site's `robots.txt` is asked first, and followed** (`races/robots.ts`): a page its
+ *   site closes to robots is not read, its last copy is dropped, and the Courses page says
+ *   so (`state: "refused"`). Asked at most once a day per site (every 10 min while the site
+ *   cannot answer, during which the page is not read either);
+ * - a page in which no race was found is read again only every 6 h (or on a forced reload).
  *
  * The page is kept in memory only, as text, and given to the parser (`races/parse.ts`) —
  * never to the DOM — exactly like the server's answer, so the Courses page and the home
@@ -45,6 +51,14 @@ export const TIMEOUT_MS = 20_000;
 export const MAX_BYTES = 3 * 1024 * 1024;
 /** Redirections followed (same site only). */
 export const MAX_REDIRECTS = 3;
+/** How long a site's `robots.txt` answer is trusted. */
+export const ROBOTS_TTL_MS = 24 * 3600_000;
+/** When the site could not give its `robots.txt`: asked again after this long. */
+export const ROBOTS_RETRY_MS = 10 * 60_000;
+/** Largest `robots.txt` accepted (bytes of UTF-8). */
+export const ROBOTS_MAX_BYTES = 512 * 1024;
+/** A page in which no race was found is read again only this often. */
+export const UNREADABLE_TTL_MS = 6 * 3600_000;
 
 /**
  * `true` when a source must be read now (port of the server's `needs_fetch`). `ageMs` = time
@@ -110,6 +124,12 @@ interface Slot {
   lastOk: boolean;
   error: string | null;
   inFlight: Promise<void> | null;
+  /** What the site's `robots.txt` said, when, and whether it is an answer of the site. */
+  robots: { at: number; allowed: boolean; settled: boolean } | null;
+  /** The rules of the site close the page to robots. */
+  refused: boolean;
+  /** `fetchedAt` of the page in which no race was found. */
+  unreadAt: number | null;
 }
 
 export interface PhoneScheduleOptions {
@@ -139,6 +159,9 @@ export class PhoneSchedule {
         lastOk: false,
         error: null,
         inFlight: null,
+        robots: null,
+        refused: false,
+        unreadAt: null,
       });
     }
   }
@@ -171,13 +194,23 @@ export class PhoneSchedule {
     return this.slots.get(id)?.html ?? null;
   }
 
+  /** No race was found in the page held for `id`: it is not read again so soon. */
+  markUnreadable(id: SourceId): void {
+    const s = this.slots.get(id);
+    if (s) s.unreadAt = s.fetchedAt;
+  }
+
   private async one(def: PhoneSourceDef, force: boolean): Promise<SourceSnapshot> {
     const s = this.slots.get(def.id) as Slot;
     // Two pages opened at once wait for one reading.
     if (s.inFlight) await s.inFlight;
     else {
       const age = s.attemptedAt === null ? null : Math.max(0, this.now() - s.attemptedAt);
-      if (needsFetch(age, s.lastOk, def.ttlMs, force)) {
+      const ttl =
+        s.unreadAt !== null && s.unreadAt === s.fetchedAt
+          ? Math.max(def.ttlMs, UNREADABLE_TTL_MS)
+          : def.ttlMs;
+      if (needsFetch(age, s.lastOk, ttl, force)) {
         s.inFlight = this.read(def, s).finally(() => {
           s.inFlight = null;
         });
@@ -187,7 +220,7 @@ export class PhoneSchedule {
     return {
       id: def.id,
       url: def.url,
-      state: s.lastOk ? "ok" : "error",
+      state: s.refused ? "refused" : s.lastOk ? "ok" : "error",
       fetched_at_ms: s.fetchedAt,
       attempted_at_ms: s.attemptedAt,
       error: s.error,
@@ -198,6 +231,11 @@ export class PhoneSchedule {
   private async read(def: PhoneSourceDef, s: Slot): Promise<void> {
     const started = this.now();
     try {
+      // Refused by the site, or the site cannot say: nothing is read.
+      if (!(await this.mayRead(def, s, started))) {
+        s.lastOk = false;
+        return;
+      }
       const html = await this.withDeadline(this.fetchPage(def));
       s.html = html;
       s.fetchedAt = started;
@@ -211,6 +249,59 @@ export class PhoneSchedule {
     } finally {
       s.attemptedAt = started;
     }
+  }
+
+  /**
+   * Asks the site's `robots.txt` (at most once a day) whether a robot may read the page. When
+   * it may not, the slot says why.
+   */
+  private async mayRead(def: PhoneSourceDef, s: Slot, now: number): Promise<boolean> {
+    const r = s.robots;
+    if (r === null || now - r.at >= (r.settled ? ROBOTS_TTL_MS : ROBOTS_RETRY_MS)) {
+      let answer: RobotsAnswer;
+      try {
+        answer = await this.withDeadline(this.askRobots(def));
+      } catch (e) {
+        const why = e instanceof FetchError ? e.message : t("mobile.schedule.err.network");
+        answer = { kind: "unreachable", why };
+      }
+      const allowed = answerAllows(answer, pathOf(def.url));
+      if (answer.kind === "unreachable") {
+        s.robots = { at: now, allowed: false, settled: false };
+        s.refused = false;
+        s.error = t("mobile.schedule.err.robotsDown", { why: answer.why });
+        this.opts.log?.(`races: robots.txt of ${def.host} unreachable — ${answer.why}`);
+      } else {
+        s.robots = { at: now, allowed, settled: true };
+        s.refused = !allowed;
+        if (!allowed) this.opts.log?.(`races: ${def.url} is closed to robots — not read`);
+      }
+    }
+    const allowed = s.robots?.allowed === true;
+    if (!allowed && s.refused) {
+      // The site does not want the page read: its last copy is not shown either.
+      s.html = null;
+      s.fetchedAt = null;
+      s.error = t("mobile.schedule.err.robots");
+    }
+    return allowed;
+  }
+
+  /** `GET https://<site>/robots.txt`: the rules, none (4xx), or a site that cannot say. */
+  async askRobots(def: PhoneSourceDef): Promise<RobotsAnswer> {
+    const res = await this.request(`https://${def.host}/robots.txt`, def.host, "text/plain");
+    if (res.status >= 400 && res.status < 500) return { kind: "absent" };
+    if (res.status < 200 || res.status >= 300) {
+      return { kind: "unreachable", why: `HTTP ${res.status}` };
+    }
+    if (
+      typeof res.data !== "string" ||
+      res.data.length > ROBOTS_MAX_BYTES ||
+      utf8Length(res.data) > ROBOTS_MAX_BYTES
+    ) {
+      return { kind: "unreachable", why: t("mobile.schedule.err.notText") };
+    }
+    return { kind: "rules", text: res.data };
   }
 
   private withDeadline<T>(p: Promise<T>): Promise<T> {
@@ -232,9 +323,23 @@ export class PhoneSchedule {
     });
   }
 
-  /** `GET` the page, following at most {@link MAX_REDIRECTS} redirections on the same site. */
+  /** `GET` the page of a source: its text. */
   async fetchPage(def: PhoneSourceDef): Promise<string> {
-    let url = def.url;
+    const res = await this.request(def.url, def.host, "text/html");
+    if (res.status !== 200) throw new FetchError(`HTTP ${res.status}`);
+    if (typeof res.data !== "string") throw new FetchError(t("mobile.schedule.err.notText"));
+    if (res.data.length > MAX_BYTES || utf8Length(res.data) > MAX_BYTES) {
+      throw new FetchError(t("mobile.schedule.err.tooBig"));
+    }
+    return res.data;
+  }
+
+  /**
+   * `GET` an address of a site of the list, following at most {@link MAX_REDIRECTS}
+   * redirections on that site: the answer that is not a redirection.
+   */
+  private async request(start: string, host: string, accept: string): Promise<HttpResponse> {
+    let url = start;
     for (let hop = 0; ; hop += 1) {
       let res: HttpResponse;
       try {
@@ -242,7 +347,7 @@ export class PhoneSchedule {
           url,
           headers: {
             "User-Agent": this.opts.userAgent,
-            Accept: "text/html",
+            Accept: accept,
             "Accept-Language": "en-GB,en;q=0.8",
           },
           responseType: "text",
@@ -259,18 +364,13 @@ export class PhoneSchedule {
       if (res.status >= 300 && res.status < 400) {
         const next = resolveLocation(url, header(res, "location") ?? "");
         if (hop >= MAX_REDIRECTS) throw new FetchError(t("mobile.schedule.err.redirects"));
-        if (!next || !sameSite(next, def.host)) {
+        if (!next || !sameSite(next, host)) {
           throw new FetchError(t("mobile.schedule.err.redirectAway"));
         }
         url = next;
         continue;
       }
-      if (res.status !== 200) throw new FetchError(`HTTP ${res.status}`);
-      if (typeof res.data !== "string") throw new FetchError(t("mobile.schedule.err.notText"));
-      if (res.data.length > MAX_BYTES || utf8Length(res.data) > MAX_BYTES) {
-        throw new FetchError(t("mobile.schedule.err.tooBig"));
-      }
-      return res.data;
+      return res;
     }
   }
 }

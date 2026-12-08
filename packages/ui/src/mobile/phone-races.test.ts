@@ -54,6 +54,32 @@ describe("the races of the iPhone application", () => {
     expect((await races.fetchSources(false)).sources.map((s) => s.state)).toEqual(["ok", "ok"]);
   });
 
+  it("leaves alone for hours a page in which the Courses page found no race", async () => {
+    let now = NOW;
+    const prefs = new FakePrefs();
+    const http = new FakeHttp(() => page("<html></html>"));
+    const races = new PhoneRaces({
+      prefs,
+      schedule: new PhoneSchedule({ http, userAgent: "Corde/test", now: () => now }),
+      book: new RaceBook(prefs, () => NOW),
+      notifications: new FakeNotifications(),
+      lang: () => "fr",
+      now: () => NOW,
+      onPermission: () => {},
+    });
+    await races.setEnabled(true);
+    await races.fetchSources(false);
+    const read = () => http.calls.filter((c) => c.url === "https://racecontrol.gg/").length;
+    expect(read()).toBe(1);
+    await races.reportUnreadable("racecontrol");
+    now += 60 * 60_000;
+    await races.fetchSources(false);
+    expect(read()).toBe(1);
+    now += 5 * 60 * 60_000;
+    await races.fetchSources(false);
+    expect(read()).toBe(2);
+  });
+
   it("asks for the notifications at the first pick only, then plans the reminders", async () => {
     const { races, notifications, permissions } = setup();
     // Nothing at start-up: planning without picks never asks.

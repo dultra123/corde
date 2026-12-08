@@ -155,7 +155,7 @@ export function utcLabel(offsetHours: number): string {
 export interface SourceView {
   id: SourceId;
   url: string;
-  state: "disabled" | "ok" | "error";
+  state: "disabled" | "ok" | "error" | "refused";
   fetchedAt: number | null;
   error: string | null;
   /** A page was read but no race could be recognised in it. */

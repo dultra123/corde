@@ -20,8 +20,11 @@ export type SourceId = "racecontrol" | "lmutools";
 export interface SourceSnapshot {
   id: SourceId;
   url: string;
-  /** `disabled` (setting off) · `ok` · `error` (last attempt failed; `html` = last good copy). */
-  state: "disabled" | "ok" | "error";
+  /**
+   * `disabled` (setting off) · `ok` · `error` (last attempt failed; `html` = last good copy) ·
+   * `refused` (the site's `robots.txt` closes this page to robots: not read, no `html`).
+   */
+  state: "disabled" | "ok" | "error" | "refused";
   fetched_at_ms: number | null;
   attempted_at_ms: number | null;
   error: string | null;

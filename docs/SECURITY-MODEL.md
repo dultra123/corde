@@ -265,6 +265,30 @@ course ne sont affichées que pour des adresses `https://`, en `<img loading="la
 referrerpolicy="no-referrer">`, et le nom des courses n'est inséré que comme texte (React). Jamais d'appel
 vers `raceos.gg` ni vers l'API du jeu pour l'inscription.
 
+**Depuis la 1.15.1, la consigne de chaque site est demandée d'abord, et suivie** (`races::robots`, RFC
+9309). Lire une page à intervalle régulier fait de Corde un robot, si petit soit-il ; un site qui ferme une
+page aux robots est pris au mot. Avant de lire une page, Corde demande donc `https://<site>/robots.txt`
+(les deux seules autres adresses lues, sur les deux mêmes sites, par le même client : mêmes en-têtes sauf
+`Accept: text/plain`, mêmes redirections, ≤ 512 Kio), au plus **une fois par jour** par site. Les règles
+du groupe `Corde` s'appliquent, à défaut celles du groupe `*` ; la règle la plus longue qui correspond au
+chemin décide. Si la page est fermée : elle **n'est pas lue**, la copie déjà lue est abandonnée, et la page
+Courses le dit (`state: "refused"`). Pas de fichier (réponse 4xx) : rien n'est demandé aux robots, la page
+est lue. Site incapable de répondre (5xx, pas de réponse, redirection hors du site) : la page n'est pas lue
+en attendant, et la question est reposée dix minutes plus tard. Le fichier n'est que du texte analysé
+ligne à ligne : rien de ce qu'il contient ne devient une adresse. Les mêmes règles sont dans
+l'application du téléphone (`packages/ui/src/races/robots.ts`) ; les deux sont essayées sur les mêmes
+exemples.
+
+**Une page que Corde ne sait pas lire n'est pas redemandée toutes les dix minutes** (1.15.1) : quand
+l'interface signale qu'aucune course n'y a été reconnue, cette page n'est relue que toutes les 6 heures
+(ou sur « Actualiser », au plus une fois par minute). Un site qui a changé n'est pas sollicité pour rien.
+
+**L'inscription à une course** (1.15.1) : depuis la mise à jour 1.5 du jeu, elle se fait aussi sur le site
+officiel. Corde y **renvoie** — un lien ordinaire vers `https://www.racecontrol.gg/`, ouvert par le
+navigateur du pilote (`target="_blank" rel="noreferrer noopener"`). Corde ne se connecte à aucun compte,
+n'envoie aucun formulaire et n'appelle aucune interface d'inscription : le studio demande aux outils
+tiers de ne pas agir à la place du joueur, et c'était déjà la règle ici.
+
 ### Ce qui change pour l'utilisateur
 
 Depuis un téléphone ou un autre appareil du réseau, ces actions **ne marchent plus** et affichent « cette
@@ -811,7 +835,8 @@ L'accès réseau reste désactivé par défaut, et le serveur Corde exige toujou
   de l'iPhone.
 - **Requêtes vers un serveur Corde** : `fetch` et WebSocket depuis la webview, `credentials: "omit"`.
 - **Planning des courses** : HTTP natif (`CapacitorHttp`, `URLSession`), deux adresses en dur
-  (`mobile/schedule.ts`), redirections suivies par l'application (au plus 3, `https://` sur le même site),
+  (`mobile/schedule.ts`) et le `robots.txt` de leurs deux sites, demandé d'abord et suivi comme sur le
+  serveur (§4), redirections suivies par l'application (au plus 3, `https://` sur le même site),
   20 s, 3 Mio, en-têtes du serveur (§4). `URLSession` garde les cookies qu'un site envoie : l'application
   les efface après chaque page (`CapacitorCookies.clearCookies`).
 - **App Transport Security** (`Info.plist`) : `NSAllowsLocalNetworking` (noms sans point et `.local` en

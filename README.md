@@ -248,7 +248,8 @@ courses**, avec un compte à rebours, et Corde te prévient avant le départ (15
 choix entre 60 min et le départ) par un bandeau et un son court, sur le PC et sur le téléphone, quelle que
 soit la page ouverte. Sur l'Accueil, sous ta dernière session, la carte **Courses en ligne** fait défiler
 tes courses choisies puis les prochains départs, une course à la fois, avec l'image du site et le compte à
-rebours. L'inscription, elle, se fait toujours dans le jeu : lance LMU et rejoins la course.
+rebours. L'inscription, elle, se fait dans le jeu ou, depuis sa mise à jour 1.5, sur le site officiel : le
+lien **S'inscrire sur RaceControl.gg** de « Mes courses » l'ouvre dans ton navigateur.
 
 ![Planning des courses, mes courses et un rappel, sur PC et téléphone](docs/images/courses.png)
 
@@ -257,7 +258,10 @@ Corde ne contacte aucun site. Une fois activé, elle lit les pages publiques
 [racecontrol.gg](https://racecontrol.gg/) (site officiel, courses quotidiennes) et
 [lmu.tools](https://lmu.tools/schedule) (site communautaire, le reste), au plus toutes les 10 minutes,
 sans compte ni identifiant ([vie privée](PRIVACY.md#planning-des-courses-en-ligne-optionnel-désactivé-par-défaut)).
-Planning non officiel : si un site change sa page, Corde le dit et en garde une copie pour être adaptée.
+Avant de lire une page, Corde demande au site s'il l'accepte (son fichier `robots.txt`) et suit sa
+réponse. Planning non officiel : si un site change sa page, Corde le dit et en garde une copie pour être
+adaptée. Pour s'inscrire à une course, un lien ouvre le site officiel dans ton navigateur : Corde ne
+s'inscrit jamais à ta place.
 
 ### Dans OBS
 

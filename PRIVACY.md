@@ -124,7 +124,9 @@ n'a ni compte, ni statistiques d'usage, ni publicité, ni service à nous.
     et `https://lmu.tools/schedule`, **lues par le téléphone lui-même**, seulement quand l'application est
     ouverte, au plus toutes les 10 / 60 minutes (« Actualiser » au plus une fois par minute), avec une
     requête `GET` et l'en-tête `User-Agent: Corde/<version> (+https://github.com/dultra123/corde)`, sans
-    compte ni donnée de pilote. Les cookies qu'un site enverrait sont effacés après chaque lecture. Les
+    compte ni donnée de pilote. Comme sur le PC, le fichier `robots.txt` de chaque site est demandé
+    d'abord (au plus une fois par jour) et suivi. Les cookies qu'un site enverrait sont effacés après
+    chaque lecture. Les
     images des courses viennent directement des adresses `https://` données par les sites, sans `Referer` ;
   - **les photos des courses, pour le widget « Courses en images » (0.10)** : l'application télécharge
     elle-même les photos des courses que ces deux pages citent, **au plus 8** (celles des courses que montre
@@ -235,6 +237,13 @@ Une fois activé :
 
 - le serveur de Corde, **sur ton PC**, lit deux pages publiques et seulement elles (liste fermée dans le
   code) : `https://racecontrol.gg/` et `https://lmu.tools/schedule` ;
+- **avant de lire une page, Corde demande au site s'il l'accepte** (depuis la 1.15.1) : elle lit son
+  fichier `robots.txt` — la consigne qu'un site donne aux programmes —, au plus une fois par jour, et la
+  suit. Si le site ne veut pas que des programmes lisent la page, Corde ne la lit pas et te le dit ;
+- une page où Corde ne reconnaît aucune course (le site a changé) n'est relue que toutes les 6 heures, ou
+  quand tu touches « Actualiser » ;
+- **s'inscrire à une course** : le lien « S'inscrire sur RaceControl.gg » ouvre le site dans **ton**
+  navigateur. Corde ne se connecte à aucun compte et ne s'inscrit jamais à ta place ;
 - **quand** : seulement quand une page Courses est ouverte (sur le PC ou le téléphone), au plus toutes les
   10 minutes pour racecontrol.gg et toutes les 60 minutes pour lmu.tools ; le bouton « Actualiser » relit au
   plus une fois par minute ;
@@ -314,7 +323,8 @@ installer of a new version is downloaded only when you click "Install and restar
 checked on your PC. The **online race schedule is off by default**: once you turn it on, the server
 reads two public pages only (`https://racecontrol.gg/`, `https://lmu.tools/schedule`), when the Races page
 is open and at most every 10 / 60 minutes, with a plain `GET` (User-Agent `Corde/<version>`, no cookie, no
-account, no driver data); race pictures are loaded by the displaying device straight from the `https://`
+account, no driver data), and only if each site's `robots.txt` — asked first, at most once a day — lets
+programs read the page; signing up for a race is a link to the official site, opened by your own browser; race pictures are loaded by the displaying device straight from the `https://`
 address the sites give, without referrer. It reads the game locally and read-only (shared memory, `GET` requests to the game's
 local API on `127.0.0.1`, results files, setup files) and stores sessions, imported results, feedback and
 logs, plus your picked races and the Races page settings (`races\`), in `%LOCALAPPDATA%\Corde`. Game results files contain **other drivers' names**; they never leave the

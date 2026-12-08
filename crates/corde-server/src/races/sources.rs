@@ -16,11 +16,22 @@
 //! * at most [`MAX_REDIRECTS`] redirections, followed only to `https://` on the
 //!   same site (`racecontrol.gg` ↔ `www.racecontrol.gg`).
 //!
+//! **A site's `robots.txt` is asked first, and followed** ([`super::robots`]):
+//! reading a page on a timer makes Corde a robot, and a site that closes a page
+//! to robots is taken at its word — the page is not read, its last copy is
+//! dropped, and the « Courses » page says so (`state: "refused"`). The file is
+//! asked for at most once a day per site (every 10 min while the site cannot
+//! answer, during which the page is not read either); it is the only other
+//! address Corde reads, on the same two sites.
+//!
 //! Nothing is fetched while the `online_schedule` setting is off. When the UI
 //! finds no race in a page, it says so ([`RaceSources::keep_unreadable`]) and
 //! the copy the server holds is kept in `<data-dir>/diagnostics/races/<id>.html`
-//! (one file per source) to adapt the parser if a site changed.
+//! (one file per source) to adapt the parser if a site changed. Such a page is
+//! then read again only every [`UNREADABLE_TTL`] (or on a forced reload): a site
+//! that changed is not asked every ten minutes for a page Corde cannot use.
 
+use super::robots::RobotsAnswer;
 use crate::state::SERVER_VERSION;
 use serde::Serialize;
 use std::io;
@@ -64,6 +75,14 @@ pub const TIMEOUT: Duration = Duration::from_secs(20);
 pub const MAX_BYTES: u64 = 3 * 1024 * 1024;
 /// Redirections followed (on the same site only).
 pub const MAX_REDIRECTS: usize = 3;
+/// How long a site's `robots.txt` answer is trusted.
+pub const ROBOTS_TTL: Duration = Duration::from_secs(24 * 3600);
+/// When the site could not give its `robots.txt`: asked again after this long.
+pub const ROBOTS_RETRY: Duration = Duration::from_secs(10 * 60);
+/// Largest `robots.txt` accepted.
+pub const ROBOTS_MAX_BYTES: u64 = 512 * 1024;
+/// A page in which no race was found is read again only this often.
+pub const UNREADABLE_TTL: Duration = Duration::from_secs(6 * 3600);
 /// Folder of the copies of unreadable pages, inside the data directory.
 pub const DIAGNOSTICS_DIR: &str = "diagnostics/races";
 
@@ -71,13 +90,26 @@ pub fn source(id: &str) -> Option<&'static SourceDef> {
     SOURCES.iter().find(|s| s.id == id)
 }
 
-/// `Corde/1.15.0 (+https://github.com/dultra123/corde)`.
+/// `Corde/1.15.1 (+https://github.com/dultra123/corde)`.
 pub fn user_agent() -> String {
     format!("Corde/{SERVER_VERSION} (+https://github.com/dultra123/corde)")
 }
 
 /// How a page is fetched: the real HTTP client, or a stand-in in the tests.
 pub type FetchFn = Arc<dyn Fn(&SourceDef) -> Result<String, String> + Send + Sync>;
+/// How a site's `robots.txt` is asked for: the real HTTP client, or a stand-in.
+pub type RobotsFn = Arc<dyn Fn(&SourceDef) -> RobotsAnswer + Send + Sync>;
+
+/// The path (and query) of a page on its site: what `robots.txt` rules are about.
+pub fn path_of(url: &str) -> &str {
+    let rest = url.strip_prefix("https://").unwrap_or(url);
+    rest.find('/').map_or("/", |i| &rest[i..])
+}
+
+/// `https://<site>/robots.txt` for a source.
+pub fn robots_url(def: &SourceDef) -> String {
+    format!("https://{}/robots.txt", def.host)
+}
 
 /// What `GET /api/races/sources` says about one source.
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -85,7 +117,8 @@ pub struct SourceSnapshot {
     pub id: &'static str,
     pub url: &'static str,
     /// `disabled` (setting off: nothing fetched) · `ok` · `error` (last attempt
-    /// failed; `html` is then the last good copy, if any).
+    /// failed; `html` is then the last good copy, if any) · `refused` (the site's
+    /// `robots.txt` closes this page to robots: it is not read, no `html`).
     pub state: &'static str,
     /// When the page in `html` was read (ms since the epoch).
     pub fetched_at_ms: Option<i64>,
@@ -114,6 +147,11 @@ struct Slot {
     error: Option<String>,
     /// `fetched_at_ms` of the copy already kept as a diagnostic.
     kept: Option<i64>,
+    /// What the site's `robots.txt` said: when it was asked, whether the page may be
+    /// read, and whether that is an answer of the site (not a failure to get one).
+    robots: Option<(Instant, bool, bool)>,
+    /// The rules of the site close the page to robots.
+    refused: bool,
 }
 
 /// `true` when a source must be fetched now. `age` = time since the last
@@ -126,30 +164,70 @@ pub fn needs_fetch(age: Option<Duration>, last_ok: bool, ttl: Duration, force: b
     }
 }
 
+/// How long the page held is served: its own time, or [`UNREADABLE_TTL`] when it is the
+/// one in which no race was found (`kept` = `fetched_at_ms` of that page).
+pub fn page_ttl(ttl: Duration, kept: Option<i64>, fetched_at_ms: Option<i64>) -> Duration {
+    if kept.is_some() && kept == fetched_at_ms {
+        ttl.max(UNREADABLE_TTL)
+    } else {
+        ttl
+    }
+}
+
 /// The two sources, their cache and the way to fetch them.
 pub struct RaceSources {
     fetch: Mutex<FetchFn>,
+    robots: Mutex<RobotsFn>,
     slots: [tokio::sync::Mutex<Slot>; 2],
 }
 
 impl Default for RaceSources {
+    /// The real thing: the pages and their sites' `robots.txt`, over HTTPS.
     fn default() -> Self {
-        Self::new(Arc::new(fetch_page))
+        Self {
+            fetch: Mutex::new(Arc::new(fetch_page)),
+            robots: Mutex::new(Arc::new(fetch_robots)),
+            slots: Default::default(),
+        }
     }
 }
 
+/// A site without `robots.txt`: what the stand-ins of the tests answer.
+fn no_robots() -> RobotsFn {
+    Arc::new(|_: &SourceDef| RobotsAnswer::Absent)
+}
+
 impl RaceSources {
+    /// With a stand-in for the pages (tests); the sites then have no `robots.txt` until
+    /// [`RaceSources::set_robots`] says otherwise. Nothing touches the network.
     pub fn new(fetch: FetchFn) -> Self {
         Self {
             fetch: Mutex::new(fetch),
+            robots: Mutex::new(no_robots()),
             slots: Default::default(),
         }
     }
 
-    /// Replace the way pages are fetched (tests: no network).
+    /// Replace the way pages are fetched (tests: no network — the `robots.txt` of the
+    /// sites is not asked for either, as if they had none).
     pub fn set_fetcher(&self, fetch: FetchFn) {
         if let Ok(mut f) = self.fetch.lock() {
             *f = fetch;
+        }
+        self.set_robots(no_robots());
+    }
+
+    /// Replace the way a site's `robots.txt` is asked for (tests).
+    pub fn set_robots(&self, robots: RobotsFn) {
+        if let Ok(mut f) = self.robots.lock() {
+            *f = robots;
+        }
+    }
+
+    fn robots_asker(&self) -> RobotsFn {
+        match self.robots.lock() {
+            Ok(f) => Arc::clone(&f),
+            Err(p) => Arc::clone(&p.into_inner()),
         }
     }
 
@@ -195,7 +273,14 @@ impl RaceSources {
         // Held during the fetch: two pages opened at once wait for one fetch.
         let mut s = slot.lock().await;
         let age = s.attempted.map(|t| t.elapsed());
-        if needs_fetch(age, s.last_ok, def.ttl, force) {
+        let due = needs_fetch(
+            age,
+            s.last_ok,
+            page_ttl(def.ttl, s.kept, s.fetched_at_ms),
+            force,
+        );
+        // Refused by the site, or the site cannot say: nothing is read.
+        if due && self.may_read(def, &mut s, now_ms).await {
             let fetch = self.fetcher();
             let started = Instant::now();
             let result = tokio::task::spawn_blocking(move || fetch(def))
@@ -226,12 +311,73 @@ impl RaceSources {
         SourceSnapshot {
             id: def.id,
             url: def.url,
-            state: if s.last_ok { "ok" } else { "error" },
+            state: if s.refused {
+                "refused"
+            } else if s.last_ok {
+                "ok"
+            } else {
+                "error"
+            },
             fetched_at_ms: s.fetched_at_ms,
             attempted_at_ms: s.attempted_at_ms,
             error: s.error.clone(),
             html: s.html.clone(),
         }
+    }
+
+    /// Asks the site's `robots.txt` (at most once a day) whether the page may be read by
+    /// a robot. When it may not, the slot says why and `false` is returned.
+    async fn may_read(&self, def: &'static SourceDef, s: &mut Slot, now_ms: i64) -> bool {
+        let stale = s.robots.is_none_or(|(at, _, settled)| {
+            at.elapsed() >= if settled { ROBOTS_TTL } else { ROBOTS_RETRY }
+        });
+        if stale {
+            let ask = self.robots_asker();
+            let answer = tokio::task::spawn_blocking(move || ask(def))
+                .await
+                .unwrap_or_else(|e| RobotsAnswer::Unreachable(format!("tâche interrompue : {e}")));
+            let allowed = answer.allows(path_of(def.url));
+            match &answer {
+                RobotsAnswer::Unreachable(why) => {
+                    tracing::warn!(
+                        "planning des courses : {} injoignable ({why}) — {} n'est pas lue en attendant",
+                        robots_url(def),
+                        def.url
+                    );
+                    s.robots = Some((Instant::now(), false, false));
+                    s.refused = false;
+                    s.error = Some(format!(
+                        "le fichier robots.txt du site est injoignable ({why}) : la page n'est pas lue en attendant"
+                    ));
+                }
+                _ => {
+                    if !allowed {
+                        tracing::warn!(
+                            "planning des courses : {} ferme {} aux programmes — la page n'est plus lue",
+                            robots_url(def),
+                            def.url
+                        );
+                    }
+                    s.robots = Some((Instant::now(), allowed, true));
+                    s.refused = !allowed;
+                }
+            }
+        }
+        let allowed = s.robots.is_some_and(|(_, allowed, _)| allowed);
+        if !allowed {
+            s.attempted = Some(Instant::now());
+            s.attempted_at_ms = Some(now_ms);
+            s.last_ok = false;
+            if s.refused {
+                // The site does not want the page read: its last copy is not shown either.
+                s.html = None;
+                s.fetched_at_ms = None;
+                s.error = Some(
+                    "le site demande aux programmes de ne pas lire cette page (robots.txt)".into(),
+                );
+            }
+        }
+        allowed
     }
 
     /// The UI found no race in the page of `id`: keep the copy the server
@@ -321,6 +467,29 @@ pub fn fetch_page(def: &SourceDef) -> Result<String, String> {
     http_get(def.url, def.host, None)
 }
 
+/// The real question: `GET https://<site>/robots.txt`, same client, same limits on
+/// redirections. A 4xx answer is a site without rules; anything else that is not the
+/// file leaves the page unread.
+pub fn fetch_robots(def: &SourceDef) -> RobotsAnswer {
+    robots_answer(http_get_status(
+        &robots_url(def),
+        def.host,
+        None,
+        "text/plain",
+        ROBOTS_MAX_BYTES,
+    ))
+}
+
+/// What an HTTP answer to the question means.
+pub fn robots_answer(got: Result<(u16, String), String>) -> RobotsAnswer {
+    match got {
+        Ok((200..=299, text)) => RobotsAnswer::Rules(text),
+        Ok((400..=499, _)) => RobotsAnswer::Absent,
+        Ok((status, _)) => RobotsAnswer::Unreachable(format!("le site a répondu {status}")),
+        Err(e) => RobotsAnswer::Unreachable(e),
+    }
+}
+
 /// `GET url`, following up to [`MAX_REDIRECTS`] redirections on the same site.
 /// `proxy`: `None` = the system's proxy settings (environment), as any program.
 pub fn http_get(
@@ -328,12 +497,27 @@ pub fn http_get(
     host: &str,
     proxy: Option<Option<ureq::Proxy>>,
 ) -> Result<String, String> {
+    match http_get_status(url, host, proxy, "text/html", MAX_BYTES)? {
+        (status, _) if status >= 400 => Err(format!("le site a répondu {status}")),
+        (_, text) => Ok(text),
+    }
+}
+
+/// [`http_get`] for any kind of text: the status and, below 400, the body (at most
+/// `limit` bytes).
+pub fn http_get_status(
+    url: &str,
+    host: &str,
+    proxy: Option<Option<ureq::Proxy>>,
+    accept: &str,
+    limit: u64,
+) -> Result<(u16, String), String> {
     let mut builder = ureq::config::Config::builder()
         .timeout_global(Some(TIMEOUT))
         .http_status_as_error(false)
         .max_redirects(0)
         .user_agent(user_agent())
-        .accept("text/html");
+        .accept(accept);
     if let Some(p) = proxy {
         builder = builder.proxy(p);
     }
@@ -365,15 +549,15 @@ pub fn http_get(
             continue;
         }
         if status >= 400 {
-            return Err(format!("le site a répondu {status}"));
+            return Ok((status, String::new()));
         }
         let bytes = resp
             .body_mut()
             .with_config()
-            .limit(MAX_BYTES)
+            .limit(limit)
             .read_to_vec()
             .map_err(|e| format!("page illisible : {e}"))?;
-        return Ok(String::from_utf8_lossy(&bytes).into_owned());
+        return Ok((status, String::from_utf8_lossy(&bytes).into_owned()));
     }
     Err(format!("trop de redirections (plus de {MAX_REDIRECTS})"))
 }
@@ -400,6 +584,18 @@ mod tests {
             "https://lmu.tools/schedule"
         );
         assert!(source("https://evil.example").is_none());
+        // The only other address: the rules of the same two sites.
+        for s in SOURCES {
+            assert_eq!(robots_url(&s), format!("https://{}/robots.txt", s.host));
+            assert!(same_site(&robots_url(&s), s.host));
+        }
+        assert_eq!(path_of("https://racecontrol.gg/"), "/");
+        assert_eq!(path_of("https://lmu.tools/schedule"), "/schedule");
+        assert_eq!(
+            path_of("https://lmu.tools/schedule?week=2"),
+            "/schedule?week=2"
+        );
+        assert_eq!(path_of("https://lmu.tools"), "/");
         assert!(user_agent().starts_with("Corde/"));
         assert!(user_agent().ends_with("(+https://github.com/dultra123/corde)"));
     }
@@ -422,6 +618,163 @@ mod tests {
             "failure: wait 60 s"
         );
         assert!(needs_fetch(Some(s(60)), false, ten, false));
+        // A page in which no race was found is not asked for again every ten minutes —
+        // but a forced reload still is, and the next page starts afresh.
+        assert_eq!(page_ttl(ten, None, Some(5)), ten);
+        assert_eq!(page_ttl(ten, Some(4), Some(5)), ten);
+        assert_eq!(page_ttl(ten, Some(5), Some(5)), UNREADABLE_TTL);
+        assert_eq!(page_ttl(ten, None, None), ten);
+        let unread = page_ttl(ten, Some(5), Some(5));
+        assert!(!needs_fetch(Some(s(3600)), true, unread, false));
+        assert!(needs_fetch(Some(s(6 * 3600)), true, unread, false));
+        assert!(needs_fetch(Some(s(61)), true, unread, true));
+    }
+
+    #[test]
+    fn what_an_answer_to_the_robots_question_means() {
+        let rules = "User-agent: *\nDisallow: /\n";
+        assert_eq!(
+            robots_answer(Ok((200, rules.into()))),
+            RobotsAnswer::Rules(rules.into())
+        );
+        // No file: nothing is asked of robots.
+        assert_eq!(
+            robots_answer(Ok((404, String::new()))),
+            RobotsAnswer::Absent
+        );
+        assert_eq!(
+            robots_answer(Ok((403, String::new()))),
+            RobotsAnswer::Absent
+        );
+        // The site cannot say: the page waits.
+        for got in [
+            Ok((503, String::new())),
+            Ok((500, String::new())),
+            Err("délai dépassé".to_string()),
+            Err("redirection 302 refusée (hors du site x) : https://evil.example/".to_string()),
+        ] {
+            assert!(
+                matches!(robots_answer(got.clone()), RobotsAnswer::Unreachable(_)),
+                "{got:?}"
+            );
+        }
+    }
+
+    /// Counts the pages and the `robots.txt` asked for, per source.
+    fn counted(
+        robots: impl Fn(&SourceDef) -> RobotsAnswer + Send + Sync + 'static,
+    ) -> (RaceSources, Arc<[AtomicUsize; 2]>, Arc<[AtomicUsize; 2]>) {
+        let pages: Arc<[AtomicUsize; 2]> = Arc::default();
+        let asked: Arc<[AtomicUsize; 2]> = Arc::default();
+        let idx = |def: &SourceDef| SOURCES.iter().position(|s| s.id == def.id).unwrap();
+        let p = Arc::clone(&pages);
+        let sources = RaceSources::new(Arc::new(move |def: &SourceDef| {
+            p[idx(def)].fetch_add(1, Ordering::SeqCst);
+            Ok(format!("<html>{}</html>", def.id))
+        }));
+        let a = Arc::clone(&asked);
+        sources.set_robots(Arc::new(move |def: &SourceDef| {
+            a[idx(def)].fetch_add(1, Ordering::SeqCst);
+            robots(def)
+        }));
+        (sources, pages, asked)
+    }
+
+    #[tokio::test]
+    async fn a_page_closed_to_robots_is_not_read() {
+        let (sources, pages, asked) = counted(|def| match def.id {
+            "racecontrol" => RobotsAnswer::Rules("User-agent: *\nDisallow: /\n".into()),
+            _ => RobotsAnswer::Rules("User-agent: *\nDisallow: /admin\n".into()),
+        });
+        let count =
+            |c: &[AtomicUsize; 2]| [c[0].load(Ordering::SeqCst), c[1].load(Ordering::SeqCst)];
+        // Setting off: nothing is asked of anyone, not even the rules.
+        sources.snapshot(false, true, 1).await;
+        assert_eq!((count(&pages), count(&asked)), ([0, 0], [0, 0]));
+
+        let snap = sources.snapshot(true, false, 1000).await;
+        assert_eq!((count(&pages), count(&asked)), ([0, 1], [1, 1]));
+        let (rc, lt) = (&snap[0], &snap[1]);
+        assert_eq!(rc.state, "refused");
+        assert!(rc.html.is_none() && rc.fetched_at_ms.is_none());
+        assert_eq!(rc.attempted_at_ms, Some(1000));
+        assert!(
+            rc.error.as_deref().unwrap().contains("robots.txt"),
+            "{rc:?}"
+        );
+        // The other site lets its page be read: nothing changes for it.
+        assert_eq!(lt.state, "ok");
+        assert_eq!(lt.html.as_deref(), Some("<html>lmutools</html>"));
+
+        // Asked again, forced or not: the answer of the site holds for the day.
+        sources.snapshot(true, true, 2000).await;
+        sources.snapshot(true, false, 3000).await;
+        assert_eq!((count(&pages), count(&asked)), ([0, 1], [1, 1]));
+        // Nothing to keep as a diagnostic: there is no page.
+        let dir = std::env::temp_dir().join("corde-races-refused-never-written");
+        assert_eq!(
+            sources.keep_unreadable("racecontrol", &dir).await.unwrap(),
+            None
+        );
+        assert!(!dir.exists());
+    }
+
+    #[tokio::test]
+    async fn a_page_read_before_is_dropped_when_its_site_closes() {
+        let open = Arc::new(std::sync::atomic::AtomicBool::new(true));
+        let o = Arc::clone(&open);
+        let (sources, pages, _) = counted(move |_| {
+            if o.load(Ordering::SeqCst) {
+                RobotsAnswer::Absent
+            } else {
+                RobotsAnswer::Rules("User-agent: Corde\nDisallow: /\n".into())
+            }
+        });
+        let snap = sources.snapshot(true, false, 1000).await;
+        assert!(snap.iter().all(|s| s.state == "ok" && s.html.is_some()));
+
+        // A day later the site has rules, and they name Corde.
+        open.store(false, Ordering::SeqCst);
+        for slot in &sources.slots {
+            let mut s = slot.lock().await;
+            s.robots = None;
+            s.attempted = None;
+        }
+        let snap = sources.snapshot(true, false, 2000).await;
+        for s in &snap {
+            assert_eq!(s.state, "refused", "{s:?}");
+            assert!(s.html.is_none(), "the copy read before is not shown either");
+        }
+        assert_eq!(pages[0].load(Ordering::SeqCst), 1, "not read again");
+
+        // And when the site opens again, the page is read again.
+        open.store(true, Ordering::SeqCst);
+        for slot in &sources.slots {
+            let mut s = slot.lock().await;
+            s.robots = None;
+            s.attempted = None;
+        }
+        let snap = sources.snapshot(true, false, 3000).await;
+        assert!(snap.iter().all(|s| s.state == "ok" && s.html.is_some()));
+        assert_eq!(pages[0].load(Ordering::SeqCst), 2);
+    }
+
+    #[tokio::test]
+    async fn a_site_that_cannot_give_its_rules_is_not_read_meanwhile() {
+        let (sources, pages, asked) =
+            counted(|_| RobotsAnswer::Unreachable("le site a répondu 503".into()));
+        let snap = sources.snapshot(true, false, 1000).await;
+        for s in &snap {
+            assert_eq!(s.state, "error", "{s:?}");
+            let why = s.error.as_deref().unwrap();
+            assert!(why.contains("robots.txt") && why.contains("503"), "{why}");
+            assert!(s.html.is_none());
+        }
+        assert_eq!(pages[0].load(Ordering::SeqCst), 0);
+        // Not asked again at once.
+        sources.snapshot(true, true, 2000).await;
+        assert_eq!(asked[0].load(Ordering::SeqCst), 1);
+        assert_eq!(pages[0].load(Ordering::SeqCst), 0);
     }
 
     #[test]
@@ -562,6 +915,12 @@ mod tests {
                 ),
                 // 4: a redirection to another site
                 "HTTP/1.1 302 Found\r\nLocation: https://evil.example/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string(),
+                // 5: the rules of the site
+                "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 26\r\nConnection: close\r\n\r\nUser-agent: *\nDisallow: /\n".to_string(),
+                // 6: a site without rules
+                "HTTP/1.1 404 Not Found\r\nContent-Length: 9\r\nConnection: close\r\n\r\nnot found".to_string(),
+                // 7: a site that cannot say
+                "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string(),
             ] {
                 let (mut sock, _) = listener.accept().unwrap();
                 let mut buf = [0u8; 4096];
@@ -587,7 +946,37 @@ mod tests {
         assert!(err.contains("illisible"), "{err}");
         let err = http_get(&url, host, Some(None)).unwrap_err();
         assert!(err.contains("redirection 302 refusée"), "{err}");
+        // The question about robots: same client, plain text, a small limit.
+        let robots = format!("http://{addr}/robots.txt");
+        let ask = || {
+            robots_answer(http_get_status(
+                &robots,
+                host,
+                Some(None),
+                "text/plain",
+                1024,
+            ))
+        };
+        assert_eq!(
+            ask(),
+            RobotsAnswer::Rules("User-agent: *\nDisallow: /\n".into())
+        );
+        assert_eq!(ask(), RobotsAnswer::Absent);
+        assert_eq!(
+            ask(),
+            RobotsAnswer::Unreachable("le site a répondu 503".into())
+        );
         let requests = server.join().unwrap();
+        let asked = requests[4].to_ascii_lowercase();
+        assert!(asked.starts_with("get /robots.txt http/1.1"), "{asked}");
+        assert!(asked.contains("accept: text/plain\r\n"), "{asked}");
+        assert!(
+            asked.contains(&format!(
+                "user-agent: {}",
+                user_agent().to_ascii_lowercase()
+            )),
+            "{asked}"
+        );
         let first = requests[0].to_ascii_lowercase();
         assert!(first.starts_with("get /schedule http/1.1"), "{first}");
         assert!(

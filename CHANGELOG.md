@@ -8,6 +8,26 @@ crée la release `v<version>` et copie la section `## [<version>]` dans ses note
 Écrire pour le pilote : ce qui change pour lui, en quelques lignes, sans jargon. Le détail technique reste
 dans `docs/STATUS.md` et l'historique git.
 
+## [1.15.1] — 2026-12-08
+
+**Courses : Corde suit la consigne des sites, et renvoie vers le site officiel pour s'inscrire.**
+
+Le Mans Ultimate est passé en 1.5 et son site RaceControl.gg a été refait le même jour.
+
+- **S'inscrire à une course** : dans « Mes courses », le lien **S'inscrire sur RaceControl.gg** ouvre le
+  site officiel dans ton navigateur — depuis la 1.5 du jeu, on peut s'y inscrire sans lancer le jeu. Corde
+  ouvre le site ; elle ne se connecte à aucun compte et ne s'inscrit jamais à ta place.
+- **Corde demande d'abord aux sites s'ils acceptent d'être lus.** Avant de lire une page du planning, elle
+  lit la consigne que le site donne aux programmes (son fichier `robots.txt`), une fois par jour, et la
+  suit. Si un site ne veut pas être lu, Corde ne lit pas sa page et te le dit ; le planning vient alors de
+  l'autre source. Pareil dans l'application du téléphone.
+- Une page où Corde ne reconnaît aucune course (un site qui a changé) n'est plus relue toutes les dix
+  minutes, mais toutes les 6 heures — ou quand tu touches **Actualiser**.
+- RaceControl.gg vient d'être refait. S'il ne veut pas être lu par des programmes, ou si Corde ne
+  reconnaît plus sa page, la page Courses le dit, et le planning affiché est celui de lmu.tools.
+- Mises à jour de sécurité de quatre bibliothèques (lecture de JSON, adresses web, cookies, fichiers de
+  session).
+
 ## [1.15.0] — 2026-12-08
 
 **Un huitième jeu : DiRT Rally 2.0 — expérimental, pas encore vérifié face au jeu.**

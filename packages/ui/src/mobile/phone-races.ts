@@ -98,8 +98,13 @@ export class PhoneRaces implements RaceBackend {
     return sources;
   }
 
-  /** Nothing to keep: the phone has no diagnostic folder (the page says where to look). */
-  async reportUnreadable(_id: SourceId): Promise<void> {}
+  /**
+   * Nothing to keep: the phone has no diagnostic folder (the page says where to look). But a
+   * page Corde cannot use is not read again every ten minutes.
+   */
+  async reportUnreadable(id: SourceId): Promise<void> {
+    this.opts.schedule.markUnreadable(id);
+  }
 
   async fetchPicks(signal?: AbortSignal): Promise<RacePick[]> {
     const picks = await this.opts.book.list();

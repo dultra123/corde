@@ -35,7 +35,7 @@ L'option `Automatically Record Telemetry` peut rester désactivée : Corde enreg
 1. Ouvre la page de la dernière version :
    **<https://github.com/dultra123/corde/releases/latest>**.
 2. Tout en bas, section **Assets**, clique sur le fichier dont le nom finit par **`-setup.exe`**
-   (par exemple `Corde_1.15.0_x64-setup.exe`).
+   (par exemple `Corde_1.15.1_x64-setup.exe`).
 3. Ton navigateur peut hésiter : Edge affiche parfois « … n'est pas couramment téléchargé ». Clique sur
    les **…** à côté du fichier → **Conserver** → **Conserver quand même**.
 
@@ -312,8 +312,9 @@ prévient avant le départ des courses que tu choisis.
 **Choisir une course** : touche un horaire doré. Il se remplit, la course apparaît dans **Mes courses** avec
 un compte à rebours ; touche-le à nouveau pour l'annuler. Pour un événement spécial, **Me le rappeler**
 programme un rappel la veille à 18:00 et le jour même à 10:00. Tes choix sont gardés par Corde : le
-téléphone voit les mêmes. L'inscription se fait toujours **dans le jeu** (Multijoueur) : Corde ne
-t'inscrit pas.
+téléphone voit les mêmes. L'inscription se fait **dans le jeu** (Multijoueur) ou, depuis sa mise à jour
+1.5, **sur le site officiel** : dans « Mes courses », le lien **S'inscrire sur RaceControl.gg** ouvre le
+site dans ton navigateur. Corde ne t'inscrit pas.
 
 **Sur tous tes appareils** (depuis la 1.6.0) : l'**application Corde** du téléphone récupère les courses
 choisies sur le PC, et le PC celles du téléphone, en moins d'une minute — il suffit que ce PC soit dans
@@ -540,7 +541,7 @@ Bon à savoir :
   envoyé (voir `PRIVACY.md`).
 - **La 0.6.0 elle-même s'installe encore à la main** (ci-dessous) : c'est elle qui apporte le bouton. Les
   versions suivantes arrivent par le bouton.
-- Les mises à jour du bouton sont les **versions numérotées** (page des versions, « Corde 1.15.0 »…). La
+- Les mises à jour du bouton sont les **versions numérotées** (page des versions, « Corde 1.15.1 »…). La
   version de développement « Corde — dernière version » (pré-version reconstruite à chaque modification
   du projet, <https://github.com/dultra123/corde/releases/tag/continuous>) s'installe toujours à la main.
 

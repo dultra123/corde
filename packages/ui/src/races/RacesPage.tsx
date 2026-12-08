@@ -339,7 +339,13 @@ function CatSection({
   );
 }
 
-function SourceNotice({ s }: { s: SourceView }) {
+/**
+ * Where the driver signs up for a race outside the game, since the game's 1.5 update: the
+ * site, opened in the driver's own browser. Corde never signs in or signs up for anyone.
+ */
+export const REGISTER_URL = "https://www.racecontrol.gg/";
+
+export function SourceNotice({ s }: { s: SourceView }) {
   const { t } = useT();
   const site = SITE[s.id] ?? s.id;
   if (s.unreadable) {
@@ -350,6 +356,19 @@ function SourceNotice({ s }: { s: SourceView }) {
           {onPhone()
             ? t("races.unreadable.bodyPhone")
             : t("races.unreadable.body", { file: `diagnostics/races/${s.id}.html` })}{" "}
+          <a className="link" href={s.url} target="_blank" rel="noreferrer noopener">
+            {t("races.openSite", { site })}
+          </a>
+        </p>
+      </div>
+    );
+  }
+  if (s.state === "refused") {
+    return (
+      <div className="races-notice is-warn" role="status">
+        <p className="races-notice-title">{t("races.refused.title", { site })}</p>
+        <p>
+          {t("races.refused.body")}{" "}
           <a className="link" href={s.url} target="_blank" rel="noreferrer noopener">
             {t("races.openSite", { site })}
           </a>
@@ -376,7 +395,7 @@ function SourceNotice({ s }: { s: SourceView }) {
 
 /* ------------------------------------------------------------------ my races */
 
-function MyRaces({
+export function MyRaces({
   picks,
   now,
   settings,
@@ -460,6 +479,12 @@ function MyRaces({
           </p>
         </>
       )}
+      <p className="races-register">
+        <a className="link" href={REGISTER_URL} target="_blank" rel="noreferrer noopener">
+          {t("races.register")}
+        </a>{" "}
+        <span className="faint">{t("races.register.hint")}</span>
+      </p>
       {Share ? <Share /> : <p className="races-mine-foot faint">{t("races.mine.shared")}</p>}
     </section>
   );
