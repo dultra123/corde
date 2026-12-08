@@ -200,6 +200,9 @@ impl Server {
         }
 
         let mut plan = SourcePlan::from_config(&cfg);
+        if !cfg.no_dirt_capture {
+            plan = plan.capturing_in(&data_dir);
+        }
         let source = if hub_role {
             state.update_status(|s| {
                 s.source = "hub".to_string();

@@ -1,0 +1,17 @@
+[package]
+name = "corde-dirt"
+description = "Adaptateur DiRT Rally 2.0 : paquets de télémétrie que le jeu envoie en UDP, reçus sur cette machine seulement, en lecture seule."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "dirt-probe"
+path = "src/bin/dirt-probe.rs"
+
+[dependencies]
+corde-protocol = { workspace = true }
+corde-core = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }

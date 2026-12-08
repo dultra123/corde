@@ -62,6 +62,7 @@ describe("« Profils par jeu » in the settings", () => {
       "Assetto Corsa EVO",
       "Assetto Corsa Rally",
       "iRacing",
+      "DiRT Rally 2.0",
     ]);
     const layout = (game: string) =>
       div.querySelector<HTMLSelectElement>(`#profile-layout-${game}`);

@@ -20,6 +20,9 @@ describe("the games Corde reads", () => {
     expect(isPointToPoint(null)).toBe(false);
     expect(gameName("iracing")).toBe("iRacing");
     expect(gameShort("iracing")).toBe("iRacing");
+    expect(gameName("dirt_rally2")).toBe("DiRT Rally 2.0");
+    expect(gameShort("dirt_rally2")).toBe("DR2");
+    expect(isPointToPoint("dirt_rally2")).toBe(true);
     // Planned games, the simulator and the unknown: no name is shown.
     for (const id of ["ams2", "sim", "unknown"] as const) {
       expect(gameName(id)).toBe("");
@@ -36,6 +39,8 @@ describe("the games Corde reads", () => {
     expect(isExperimentalGame("ac_evo")).toBe(true);
     expect(isExperimentalGame("ac_rally")).toBe(true);
     expect(isExperimentalGame("iracing")).toBe(true);
+    expect(isExperimentalGame("dirt_rally2")).toBe(true);
+    expect(hasSetupEngineer("dirt_rally2")).toBe(false);
     expect(isExperimentalGame("lmu")).toBe(false);
     expect(hasSetupEngineer("lmu")).toBe(true);
     expect(hasSetupEngineer("sim")).toBe(true);

@@ -7,6 +7,9 @@ d'un jeu à l'autre sans rien toucher : chaque session est enregistrée sous le 
 Corde ne fait que **lire** ce que le jeu publie. Elle n'écrit rien dans le jeu, ne modifie aucun fichier du
 jeu, et n'utilise aucun compte.
 
+La plupart des jeux publient leurs mesures dans la mémoire du PC. DiRT Rally 2.0, lui, les **envoie** par le
+réseau : Corde les **écoute sur ce PC seulement**, sans jamais répondre (détails plus bas).
+
 ## Où en est chaque jeu
 
 | Jeu | État | À faire dans le jeu | Comment Corde le lit |
@@ -18,10 +21,11 @@ jeu, et n'utilise aucun compte.
 | **Assetto Corsa EVO** | **Expérimental** depuis la 1.11.0 : écrit d'après la documentation de la mémoire partagée publiée par le studio, **pas encore vérifié face au jeu**. Le jeu est en accès anticipé : son format peut encore changer | rien | mémoire partagée du jeu (trois pages à son nom) |
 | **Assetto Corsa Rally** | **Expérimental** depuis la 1.12.0. **Corrigé en 1.14.1 d'après des pages relevées dans le jeu** (27 novembre 2026) : avant, Corde ne voyait pas le jeu. Le direct est vérifié sur ces pages ; le comptage des passages (départ, arrivée) reste à voir en roulant. Chaque passage d'une spéciale est compté comme un tour. Le jeu est en accès anticipé : son format peut encore changer | rien | mémoire partagée du jeu (les pages d'ACC, températures en kelvins) |
 | **rFactor 2** | **Expérimental** depuis la 1.13.0 : même moteur que Le Mans Ultimate, lu par le même convertisseur (déjà vérifié en jeu pour Le Mans Ultimate) ; la lecture du jeu lui-même n'est **pas encore vérifiée** | activer un plugin livré avec le jeu, une fois (voir plus bas) | mémoire partagée du plugin `rFactor2SharedMemoryMapPlugin64.dll` |
+| **DiRT Rally 2.0** | **Expérimental** depuis la 1.15.0 : écrit d'après ce que plusieurs outils libres lisent des paquets du jeu, **pas encore vérifié face au jeu**. Chaque passage d'une spéciale est compté comme un tour | ajouter **une ligne** dans un fichier de réglages du jeu, une fois (voir plus bas) | paquets de télémétrie que le jeu envoie, écoutés sur ce PC seulement |
 | Automobilista 2, Project CARS 2 | Prévu, les prochains (une même interface pour les deux) | activer la mémoire partagée dans les options | mémoire partagée du jeu |
 | RaceRoom Racing Experience | Prévu, ensuite | rien | mémoire partagée du jeu |
 | F1 24, F1 2021 | À étudier | activer la télémétrie réseau (UDP) dans les options | paquets UDP envoyés par le jeu |
-| DiRT Rally 2.0, DiRT Rally, DiRT 4 | À étudier | activer la télémétrie réseau (UDP) dans un fichier de réglages du jeu | paquets UDP envoyés par le jeu |
+| DiRT Rally, DiRT 4 | À étudier (la même famille de paquets que DiRT Rally 2.0 : après son premier essai) | activer la télémétrie réseau (UDP) dans un fichier de réglages du jeu | paquets UDP envoyés par le jeu |
 | Forza Motorsport, Forza Horizon 4 et 5 | À étudier | activer « Data Out » dans les options | paquets UDP envoyés par le jeu |
 | BeamNG.drive | À étudier (peu de mesures : vitesse, régime, rapport, pédales) | activer un protocole de sortie dans les options | paquets UDP envoyés par le jeu |
 | Automobilista (le premier), rFactor (le premier), RENNSPORT, WRC 10 | À étudier : pas d'interface connue sans outil tiers | — | — |
@@ -29,27 +33,28 @@ jeu, et n'utilise aucun compte.
 | Jeux sur console (Gran Turismo 7…) | Pas prévu | — | pas d'interface officielle |
 
 « Prévu » veut dire : le jeu publie de quoi le lire et le modèle de données de Corde l'accueille ; rien n'est
-encore écrit. « À étudier » : le jeu envoie ses mesures par le réseau ; il faut d'abord décider comment
-Corde les écoute sans rien ouvrir d'autre sur le PC. L'ordre suit la bibliothèque du propriétaire du
-projet : les jeux qu'il peut essayer d'abord.
+encore écrit. « À étudier » : le jeu envoie ses mesures par le réseau. La façon de les écouter est décidée
+depuis DiRT Rally 2.0 (sur ce PC seulement, sans jamais répondre) ; chaque jeu a ensuite son propre format
+de paquets à écrire et à essayer. L'ordre suit la bibliothèque du propriétaire du projet : les jeux qu'il
+peut essayer d'abord.
 
 ## Ce qui marche avec chaque jeu
 
-| | Le Mans Ultimate | rFactor 2 | Assetto Corsa Competizione | Assetto Corsa | Assetto Corsa EVO | Assetto Corsa Rally | iRacing |
-|---|---|---|---|---|---|---|---|
-| Direct : widgets et tableau de bord de course (PC, téléphone, OBS) | oui | oui | oui | oui | oui | oui | oui |
-| Enregistrement des sessions, chronos des tours | oui | oui (chronos officiels du jeu) | oui (chronos officiels du jeu) | oui (chronos officiels du jeu) | oui (chronos officiels du jeu) | oui : chaque passage d'une spéciale est un tour, avec le temps du jeu ; un passage abandonné est un tour sans temps | oui (chronos officiels du jeu) |
-| Temps par secteur | oui | oui | pas encore | pas encore | non : le jeu ne les publie pas (le secteur affiché est un tiers du tour) | non : le jeu ne les publie pas | non : le jeu ne les publie pas. Le secteur en cours est connu (quand le jeu découpe le circuit en plus de trois parties, Corde les regroupe en trois) |
-| Comparaison de tours, graphes | oui | oui | oui | oui | oui | oui, entre deux passages de la même spéciale | oui |
-| Classement, écarts avec les autres voitures | oui | oui | écart avec la voiture devant et derrière seulement : le jeu ne donne les autres pilotes que par une autre interface, pas encore branchée | non : le jeu ne publie que ta voiture | écart avec la voiture devant et derrière seulement : le jeu ne donne des autres voitures que leur position sur la carte | non : tu es seul sur la spéciale | oui : places, tours, meilleur et dernier tour de chacun, écart sur la piste ; écart au premier en course |
-| Températures des pneus intérieur / milieu / extérieur, usure | oui | oui | non : le jeu publie une seule température par pneu, et pas l'usure | oui | trois températures par pneu et la pression ; pas l'usure (le jeu la laisse à zéro) | une seule température par pneu, pas l'usure | **pas en roulant** : le jeu ne publie températures, pressions et usure des pneus qu'à l'arrêt aux stands. Entre deux arrêts, Corde montre celles du dernier arrêt |
-| Températures des freins | oui | oui | oui | oui | oui | oui | non : le jeu ne les publie pas |
-| Niveaux d'antipatinage et d'ABS, tour annulé | oui | non : le jeu ne publie pas le niveau des aides | oui | non : le jeu ne les publie pas | oui, chacun avec son maximum ; un tour est marqué quand le jeu l'invalide | non | les réglages au volant que la voiture possède ; un tour est marqué quand le jeu y compte un incident |
-| Carte du circuit | oui | oui | oui | oui | oui | oui, après un premier passage : la spéciale est une ligne du départ à l'arrivée, pas une boucle | oui, après un premier tour : le jeu ne donne aucune position, Corde reconstruit le tracé d'après ta vitesse et ton cap, et place les autres voitures d'après leur avancée sur le tour |
-| Ingénieur de course : analyse du pilotage | oui | indicative | indicative (sens de certaines mesures à vérifier) | indicative | indicative (sens de certaines mesures à vérifier) | indicative | indicative |
-| Ingénieur de course : réglages proposés, fichiers de setup | oui | non | non : il connaît les réglages de Le Mans Ultimate | non | non | non | non |
-| Import des résultats officiels, page Profil | oui | non | non | non | non | non | non |
-| Planning des courses en ligne, rappels | oui | non | non (c'est le planning de Le Mans Ultimate) | non | non | non | non |
+| | Le Mans Ultimate | rFactor 2 | Assetto Corsa Competizione | Assetto Corsa | Assetto Corsa EVO | Assetto Corsa Rally | iRacing | DiRT Rally 2.0 |
+|---|---|---|---|---|---|---|---|---|
+| Direct : widgets et tableau de bord de course (PC, téléphone, OBS) | oui | oui | oui | oui | oui | oui | oui | oui |
+| Enregistrement des sessions, chronos des tours | oui | oui (chronos officiels du jeu) | oui (chronos officiels du jeu) | oui (chronos officiels du jeu) | oui (chronos officiels du jeu) | oui : chaque passage d'une spéciale est un tour, avec le temps du jeu ; un passage abandonné est un tour sans temps | oui (chronos officiels du jeu) | oui : chaque passage d'une spéciale est un tour, avec le temps du jeu ; un passage abandonné est un tour sans temps |
+| Temps par secteur | oui | oui | pas encore | pas encore | non : le jeu ne les publie pas (le secteur affiché est un tiers du tour) | non : le jeu ne les publie pas | non : le jeu ne les publie pas. Le secteur en cours est connu (quand le jeu découpe le circuit en plus de trois parties, Corde les regroupe en trois) | non : le jeu ne les envoie pas |
+| Comparaison de tours, graphes | oui | oui | oui | oui | oui | oui, entre deux passages de la même spéciale | oui | oui, entre deux passages de la même spéciale |
+| Classement, écarts avec les autres voitures | oui | oui | écart avec la voiture devant et derrière seulement : le jeu ne donne les autres pilotes que par une autre interface, pas encore branchée | non : le jeu ne publie que ta voiture | écart avec la voiture devant et derrière seulement : le jeu ne donne des autres voitures que leur position sur la carte | non : tu es seul sur la spéciale | oui : places, tours, meilleur et dernier tour de chacun, écart sur la piste ; écart au premier en course | non : tu es seul sur la spéciale |
+| Températures des pneus intérieur / milieu / extérieur, usure | oui | oui | non : le jeu publie une seule température par pneu, et pas l'usure | oui | trois températures par pneu et la pression ; pas l'usure (le jeu la laisse à zéro) | une seule température par pneu, pas l'usure | **pas en roulant** : le jeu ne publie températures, pressions et usure des pneus qu'à l'arrêt aux stands. Entre deux arrêts, Corde montre celles du dernier arrêt | non : les paquets du jeu ne contiennent ni température ni usure des pneus (les pressions seulement, à confirmer) |
+| Températures des freins | oui | oui | oui | oui | oui | oui | non : le jeu ne les publie pas | oui |
+| Niveaux d'antipatinage et d'ABS, tour annulé | oui | non : le jeu ne publie pas le niveau des aides | oui | non : le jeu ne les publie pas | oui, chacun avec son maximum ; un tour est marqué quand le jeu l'invalide | non | les réglages au volant que la voiture possède ; un tour est marqué quand le jeu y compte un incident | non |
+| Carte du circuit | oui | oui | oui | oui | oui | oui, après un premier passage : la spéciale est une ligne du départ à l'arrivée, pas une boucle | oui, après un premier tour : le jeu ne donne aucune position, Corde reconstruit le tracé d'après ta vitesse et ton cap, et place les autres voitures d'après leur avancée sur le tour | oui, après un premier passage : une ligne du départ à l'arrivée |
+| Ingénieur de course : analyse du pilotage | oui | indicative | indicative (sens de certaines mesures à vérifier) | indicative | indicative (sens de certaines mesures à vérifier) | indicative | indicative | indicative |
+| Ingénieur de course : réglages proposés, fichiers de setup | oui | non | non : il connaît les réglages de Le Mans Ultimate | non | non | non | non | non |
+| Import des résultats officiels, page Profil | oui | non | non | non | non | non | non | non |
+| Planning des courses en ligne, rappels | oui | non | non (c'est le planning de Le Mans Ultimate) | non | non | non | non | non |
 
 ## Un profil par jeu (depuis la 1.10.0)
 
@@ -76,6 +81,7 @@ se partageant la place. Le Mans Ultimate garde simplement ce que tu utilisais.
 | Assetto Corsa EVO | le widget Classement (le jeu ne donne des autres voitures que leur position) |
 | Assetto Corsa Rally | les widgets Classement, Écarts et Électronique (tu es seul sur la spéciale, et le jeu ne publie pas le niveau des aides) |
 | iRacing | les widgets Pneus et Freins ; la page « Pneus & freins » et la case « Pneus » du tableau de bord « Corde » (le jeu ne publie les pneus qu'à l'arrêt aux stands, et jamais les freins) |
+| DiRT Rally 2.0 | les widgets Pneus, Classement, Écarts et Électronique ; la case « Pneus » du tableau de bord « Corde » (tu es seul sur la spéciale ; les paquets du jeu ne contiennent ni les pneus ni le niveau des aides) |
 
 Rien n'est verrouillé : une disposition préparée par Corde se modifie comme les autres (**Modifier** →
 **Ajouter un widget**), et un widget remis reste.
@@ -251,6 +257,89 @@ Le dossier `copie-rally` contient une copie de ce que le jeu publiait à cet ins
 nom ni ton pseudo**. Et le plus parlant reste une session enregistrée : fais deux passages de la même
 spéciale, puis regarde dans **Sessions** si Corde a bien compté deux tours, avec les temps du jeu.
 
+## DiRT Rally 2.0 : ce qu'il faut savoir
+
+- **Une ligne à ajouter dans un fichier de réglages du jeu, une fois.** Le jeu n'envoie rien tant qu'on ne
+  le lui demande pas. Jeu **fermé** :
+  1. Ouvre l'Explorateur de fichiers, puis **Documents** → **My Games** → **DiRT Rally 2.0** →
+     **hardwaresettings**.
+  2. Clic droit sur **`hardware_settings_config.xml`** → **Ouvrir avec** → **Bloc-notes**. (Si tu joues en
+     réalité virtuelle, fais la même chose dans `hardware_settings_config_vr.xml`.)
+  3. Cherche la ligne qui commence par `<udp enabled=` (**Ctrl+F**, tape `udp`).
+  4. **Juste en dessous**, ajoute cette ligne, telle quelle :
+
+     ```xml
+     <udp enabled="true" extradata="3" ip="127.0.0.1" port="20780" delay="1" />
+     ```
+
+  5. **Fichier** → **Enregistrer**, ferme le Bloc-notes, lance le jeu.
+
+  Ne modifie pas la ligne qui était déjà là : c'est souvent celle du logiciel de ton volant ou d'un autre
+  outil (port 20777). Le jeu accepte plusieurs lignes, une par logiciel ; Corde a la sienne, sur le port
+  **20780**, pour ne gêner personne. Si un autre logiciel réécrit ce fichier un jour, la ligne de Corde
+  peut disparaître : il suffit de la remettre.
+- **Expérimental, pas encore vérifié face au jeu.** Le format des paquets n'est pas documenté par l'éditeur ;
+  le module est écrit d'après ce que plusieurs outils libres en lisent, là où ils sont d'accord. Tant qu'un
+  essai en jeu n'a pas confirmé le reste, attends-toi à des valeurs fausses ou absentes.
+- **Corde écoute, elle ne parle pas.** Elle reçoit ces paquets sur **ce PC seulement** (adresse
+  `127.0.0.1`), sur le port 20780. Rien ne peut lui arriver d'un autre appareil par là, et elle n'envoie
+  jamais rien, ni au jeu ni à personne. Un paquet qui n'a pas la taille et l'allure de ceux du jeu est
+  ignoré.
+- **Une spéciale n'a pas de tours** : Corde compte **chaque passage comme un tour**, comme pour Assetto
+  Corsa Rally.
+  - Le passage commence quand le chrono du jeu démarre.
+  - Il finit à l'arrivée, avec **le temps du jeu**. Personne n'a pu dire d'avance comment le jeu annonce
+    l'arrivée : Corde guette le temps de la spéciale publié par le jeu, le chrono qui s'arrête alors que la
+    voiture roule encore, le chrono qui repart de zéro en bout de spéciale, et en dernier recours la
+    longueur de la spéciale atteinte.
+  - Si tu relances la spéciale avant l'arrivée, le passage est gardé comme un tour **sans temps**.
+  - L'attente sur la ligne de départ et ce qui suit l'arrivée ne sont pas comptés : Corde les montre comme
+    un passage « aux stands ».
+- **Le jeu ne donne aucun nom** : ni la spéciale, ni la voiture, ni le pilote. Corde nomme la spéciale par
+  sa **longueur** (« 4.94 km ») et la voiture par son **régime maximal** (« 7800 rpm »). Deux spéciales de
+  même longueur au mètre près seraient confondues ; c'est rare.
+- **Ce que les paquets contiennent** : vitesse, régime, rapport, pédales et volant, forces g, position de la
+  voiture, températures des freins, débattement des suspensions, chrono et distance dans la spéciale,
+  longueur de la spéciale. **Ce qu'ils ne contiennent pas** : températures et usure des pneus, carburant
+  (à confirmer), temps intermédiaires, niveau des aides, les autres concurrents.
+- **En pause, le jeu n'envoie plus rien.** Corde montre la pause après une demi-seconde de silence, et ferme
+  la session après **une minute** de silence (spéciale quittée, ou jeu fermé). Une pause de plus d'une
+  minute coupe donc la session en deux.
+- **Si Corde est lancée au milieu d'un passage**, ce passage n'est pas chronométré (elle n'a pas vu le
+  départ) : le suivant l'est.
+- **Une copie des paquets pour vérifier.** Tant que ce jeu est expérimental, Corde garde une copie des
+  paquets des dernières spéciales dans son propre dossier de données
+  (`%LOCALAPPDATA%\Corde\diagnostics\dirt-rally-2`) : un paquet toutes les 50 ms, trois fichiers de 16 Mo au
+  plus, les plus anciens effacés. Un paquet ne contient **aucun nom** et rien sur toi : seulement les
+  mesures de la voiture. Rien n'est envoyé nulle part ; c'est ce qui permet de corriger le module d'après
+  ce que le jeu envoie vraiment. Pour ne pas la garder : lance le serveur avec `--no-dirt-capture`.
+- **Si rien n'arrive** : le jeu n'envoie que **pendant une spéciale**, hors pause. Vérifie que la ligne est
+  bien dans le fichier (un autre logiciel a pu le réécrire), qu'elle dit `extradata="3"` et `port="20780"`,
+  et que le jeu a été relancé après la modification.
+- **Un autre port** : si le port 20780 est déjà pris sur ton PC, choisis-en un autre dans la ligne du
+  fichier et lance le serveur avec `--dirt-udp-port <port>`.
+- **À confirmer en jeu** : presque tout — que le jeu envoie bien vers deux ports à la fois, le départ et
+  l'arrivée d'un passage, l'ordre des roues, les pressions, ce que le jeu envoie dans ses menus et pendant
+  un replay, les manches de rallycross.
+
+### Aider à vérifier DiRT Rally 2.0
+
+Le plus simple : avec Corde ouverte, fais **deux passages de la même spéciale** jusqu'au bout, puis regarde
+dans **Sessions** si Corde a compté deux tours, avec les temps du jeu. La copie des paquets (ci-dessus)
+suffit ensuite à corriger ce qui ne va pas.
+
+Dans l'archive `corde-<version>-portable-windows.zip` de la page des versions, l'outil **`dirt-probe.exe`**
+montre ce que Corde entend du jeu :
+
+1. **Ferme Corde** (un port n'a qu'un auditeur), lance le jeu et pars sur une spéciale.
+2. Ouvre une invite de commandes dans le dossier de l'archive et lance `dirt-probe.exe`.
+3. Il écoute vingt secondes et écrit une ligne par seconde : chrono, distance, vitesse, rapport, régime.
+   Compare avec ce que montre le jeu. À la fin, il dit la taille des paquets reçus : **264 octets** est la
+   bonne ; une autre taille veut dire que la ligne du fichier ne dit pas `extradata="3"`.
+
+`dirt-probe.exe --read <fichier>` relit une copie de paquets (celles du dossier ci-dessus) et dit ce que le
+jeu a fait : chrono qui démarre, s'arrête ou recule, temps publié, passages comptés par Corde.
+
 ## iRacing : ce qu'il faut savoir
 
 - **Rien à installer ni à activer** : lance Corde, lance le jeu, monte dans la voiture. L'accueil passe à
@@ -310,5 +399,5 @@ ni ton pseudo** (l'outil les efface). C'est le plus utile à joindre à un signa
 ## Pour les curieux
 
 La décision et ses raisons : [ADR 0020](adr/0020-plusieurs-jeux-detection-automatique.md). Le code : un
-module par jeu (`crates/corde-lmu` pour Le Mans Ultimate et rFactor 2, `crates/corde-acc` pour les quatre Assetto Corsa, `crates/corde-iracing`), tous derrière la même interface
+module par jeu (`crates/corde-lmu` pour Le Mans Ultimate et rFactor 2, `crates/corde-acc` pour les quatre Assetto Corsa, `crates/corde-iracing`, `crates/corde-dirt` pour DiRT Rally 2.0), tous derrière la même interface
 (`corde_core::TelemetrySource`) ; `corde_core::AutoSource` choisit celui dont le jeu tourne.

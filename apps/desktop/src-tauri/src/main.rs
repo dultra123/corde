@@ -56,6 +56,7 @@ fn source_from_env() -> SourceKind {
         Some("acrally") => SourceKind::AcRally,
         Some("rf2") => SourceKind::Rf2,
         Some("iracing") => SourceKind::Iracing,
+        Some("dirt") => SourceKind::Dirt,
         _ => SourceKind::Auto,
     }
 }

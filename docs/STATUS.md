@@ -3,7 +3,7 @@
 > Corde s'appelait anciennement Muret (nom de travail) ; renommée le 11 novembre 2026 (version 0.3.0).
 
 > Fichier de reprise : n'importe qui (humain ou agent) doit pouvoir repartir d'ici.
-> Mis à jour à chaque jalon. Dernière mise à jour : 2026-11-27 (**version 1.14.1 : Assetto Corsa Rally n'était pas détecté, corrigé d'après des pages relevées dans le jeu** ; 2026-11-26 : **version 1.14.0 : export d'un tableau de bord pour l'écran d'un volant MOZA, expérimental** ; 2026-11-22 : **version 1.13.0 : rFactor 2, expérimental** ; le même jour : **version 1.12.0 : Corde serveur sur un NAS pris dans un registre et mis à jour en deux clics, Assetto Corsa Rally expérimental** ; 2026-11-21 : **version 1.11.0 : Assetto Corsa EVO, expérimental** ; le même jour : **version 1.10.0 : un profil par jeu, interface de départ par jeu** ; le même jour : **version 1.9.1 : corrections après le premier essai en jeu d'ACC et d'iRacing** ; 2026-11-17 : **version 1.9.0 : iRacing, expérimental** ; le même jour : **version 1.8.1 : revue de sécurité de tout le code, durcissements** ; le même jour : **version 1.8.0 : le premier Assetto Corsa, expérimental** ; le même jour : **version 1.7.0 : détection automatique du jeu, Assetto Corsa Competizione expérimental** ; la veille : **version 1.6.0 : « Mes courses » partagées entre le PC, le serveur Corde et l'application du téléphone** ; avant, le même jour : **version 1.5.0 : onglet Studio, format libre et forme des tableaux de bord (rectangle, coins arrondis, rond)** ; avant, le même jour : **version 1.4.3 : nouveau logo (le compte-tours), page d'appairage du serveur correcte dans un conteneur** ; avant, le 15 nov. : **version 1.4.2 : l'application du téléphone accepte l'adresse d'un VPN maillé (100.64/10), commande d'appairage correcte dans un conteneur** ; avant, le même jour : **version 1.4.1 : correction de l'interblocage du premier envoi PC → serveur, guide Synology relu sur un vrai NAS** ; avant, le même jour : **version 1.4.0 : Corde serveur en conteneur pour NAS Synology** ; avant, le même jour : **version 1.3.0 : Studio — images, vidéos, fonds de page, seuils de couleur, « afficher quand… », style, polices, jauge circulaire, formes, bandeau d'alerte, rampe réglable, sélection multiple, copier / coller** ; avant, le même jour : **version 1.2.0 : le tableau de bord dans le menu des dispositions du PC, et le Studio (tableaux de bord personnalisés)**, fusionnée dans `main` ; fiche de présentation `docs/PRESENTATION.md` pour le site ; avant, le 14 nov. : **version 1.1.0 : tableau de bord du téléphone**, quatre pages, écran allumé, démonstration dans l'application, fusionnée dans `main` ; avant, le même jour : lot **« certificat de distribution stable »** (iOS, CI seulement), fusionné dans `main` ; avant, le même jour : **application Android 1.0.0**, lot 1 sans widgets, fusionnée dans `main` ; avant, le même jour : **version 1.0.0, première version officielle** : PC, Corde serveur et application iPhone au même numéro, demandée par le propriétaire ; avant, le même jour : widget « Courses en images », application iPhone 0.10.0, fusionné dans `main` ; avant, le même jour : « Widgets iOS et activité en direct », application iPhone 0.9.0, branche `ios-widgets` ; premier build iPhone dans TestFlight ; « Application iPhone », version 0.8.0, le 12 ; avant : « Défilé des courses en ligne sur l'Accueil », 0.7.1 ; lot « Corde serveur » — serveur domestique Raspberry Pi, appairage, synchronisation depuis le PC —, version 0.7.0 ; avant : « Mises à jour depuis l'application », 0.6.0 ; « Widgets dans OBS », 0.5.0, et son correctif 0.5.1 ; « Courses en ligne », 0.4.0 ; publication dans `dultra123/corde`, sécurité réseau, adresse masquée sur l'accueil ; lot « Corde : renommage, migration des données, licence GPL, logo » ; avant : « S2 — calibration de l'ingénieur sur des données réelles », « réglages réels : fichiers .svm lus et écrits », « ressenti → symptômes → itération du plan », « Précision des tours », « Accueil » et « Application de bureau »).
+> Mis à jour à chaque jalon. Dernière mise à jour : 2026-12-08 (**version 1.15.0 : DiRT Rally 2.0, expérimental — premier jeu écouté par le réseau** ; Le Mans Ultimate 1.5 et le nouveau RaceControl : à suivre, voir « Demande du 8 décembre ») ; 2026-11-27 (**version 1.14.1 : Assetto Corsa Rally n'était pas détecté, corrigé d'après des pages relevées dans le jeu** ; 2026-11-26 : **version 1.14.0 : export d'un tableau de bord pour l'écran d'un volant MOZA, expérimental** ; 2026-11-22 : **version 1.13.0 : rFactor 2, expérimental** ; le même jour : **version 1.12.0 : Corde serveur sur un NAS pris dans un registre et mis à jour en deux clics, Assetto Corsa Rally expérimental** ; 2026-11-21 : **version 1.11.0 : Assetto Corsa EVO, expérimental** ; le même jour : **version 1.10.0 : un profil par jeu, interface de départ par jeu** ; le même jour : **version 1.9.1 : corrections après le premier essai en jeu d'ACC et d'iRacing** ; 2026-11-17 : **version 1.9.0 : iRacing, expérimental** ; le même jour : **version 1.8.1 : revue de sécurité de tout le code, durcissements** ; le même jour : **version 1.8.0 : le premier Assetto Corsa, expérimental** ; le même jour : **version 1.7.0 : détection automatique du jeu, Assetto Corsa Competizione expérimental** ; la veille : **version 1.6.0 : « Mes courses » partagées entre le PC, le serveur Corde et l'application du téléphone** ; avant, le même jour : **version 1.5.0 : onglet Studio, format libre et forme des tableaux de bord (rectangle, coins arrondis, rond)** ; avant, le même jour : **version 1.4.3 : nouveau logo (le compte-tours), page d'appairage du serveur correcte dans un conteneur** ; avant, le 15 nov. : **version 1.4.2 : l'application du téléphone accepte l'adresse d'un VPN maillé (100.64/10), commande d'appairage correcte dans un conteneur** ; avant, le même jour : **version 1.4.1 : correction de l'interblocage du premier envoi PC → serveur, guide Synology relu sur un vrai NAS** ; avant, le même jour : **version 1.4.0 : Corde serveur en conteneur pour NAS Synology** ; avant, le même jour : **version 1.3.0 : Studio — images, vidéos, fonds de page, seuils de couleur, « afficher quand… », style, polices, jauge circulaire, formes, bandeau d'alerte, rampe réglable, sélection multiple, copier / coller** ; avant, le même jour : **version 1.2.0 : le tableau de bord dans le menu des dispositions du PC, et le Studio (tableaux de bord personnalisés)**, fusionnée dans `main` ; fiche de présentation `docs/PRESENTATION.md` pour le site ; avant, le 14 nov. : **version 1.1.0 : tableau de bord du téléphone**, quatre pages, écran allumé, démonstration dans l'application, fusionnée dans `main` ; avant, le même jour : lot **« certificat de distribution stable »** (iOS, CI seulement), fusionné dans `main` ; avant, le même jour : **application Android 1.0.0**, lot 1 sans widgets, fusionnée dans `main` ; avant, le même jour : **version 1.0.0, première version officielle** : PC, Corde serveur et application iPhone au même numéro, demandée par le propriétaire ; avant, le même jour : widget « Courses en images », application iPhone 0.10.0, fusionné dans `main` ; avant, le même jour : « Widgets iOS et activité en direct », application iPhone 0.9.0, branche `ios-widgets` ; premier build iPhone dans TestFlight ; « Application iPhone », version 0.8.0, le 12 ; avant : « Défilé des courses en ligne sur l'Accueil », 0.7.1 ; lot « Corde serveur » — serveur domestique Raspberry Pi, appairage, synchronisation depuis le PC —, version 0.7.0 ; avant : « Mises à jour depuis l'application », 0.6.0 ; « Widgets dans OBS », 0.5.0, et son correctif 0.5.1 ; « Courses en ligne », 0.4.0 ; publication dans `dultra123/corde`, sécurité réseau, adresse masquée sur l'accueil ; lot « Corde : renommage, migration des données, licence GPL, logo » ; avant : « S2 — calibration de l'ingénieur sur des données réelles », « réglages réels : fichiers .svm lus et écrits », « ressenti → symptômes → itération du plan », « Précision des tours », « Accueil » et « Application de bureau »).
 
 ## Où on en est
 
@@ -197,7 +197,57 @@
       réussi) ; la jauge circulaire et l'ellipse du format, dont les clés sont connues mais pas vues.
     - **Second volant** : toujours pas dit par le propriétaire ; l'export vaut pour tout écran
       780 × 248 (KS Pro, CS Pro), un volant sans écran n'est pas concerné.
-    **Jeu suivant : DiRT Rally 2.0 — étude du 26 nov., rien d'écrit dans le code.** Le propriétaire
+    **Demande du 8 décembre (propriétaire, après « un moment » d'essais : « c'est bien »)** : (a) les
+    autres jeux ; (b) vérifier que la mise à jour de Le Mans Ultimate (1.5, « mises à jour de leur
+    API ») ne casse rien ; (c) revoir le calendrier des courses, le nouveau site donnant plus
+    d'informations ; (d) s'inscrire à une course depuis Corde, puisque le nouveau site le permettra.
+    - **Faits relevés le 8 déc. (recherche)** : la 1.5 sort le 8 décembre avec le nouveau
+      RaceControl.gg (bâti sur RaceOS) ; le site est **en maintenance** ce matin-là (« new RaceControl
+      experience will be live on 8th December »), toutes ses adresses rendent la même page d'attente ;
+      annoncé : planning complet bien plus détaillé, **inscription aux courses depuis le site**,
+      résultats et classements dans le profil. **Aucune API publique** n'est annoncée ; le studio
+      demande aux joueurs et aux développeurs de **ne pas** construire ni utiliser d'outils qui se
+      connectent à la place du joueur (identifiants Steam ou jeton du jeu) et a mis une limitation de
+      débit automatique. Rien d'annoncé sur la mémoire partagée ni sur l'API locale du jeu.
+      `lmu.tools/schedule` répond toujours (mis à jour le 8 déc.).
+    - **(d) Décision** : Corde **ne s'inscrit pas à la place du pilote** (il faudrait se connecter en
+      son nom à une interface non publique : ce que le studio demande d'arrêter, et ce que les règles
+      du projet interdisent déjà). À la place : un bouton **S'inscrire** sur chaque course, qui ouvre
+      cette course sur RaceControl.gg **dans le navigateur du pilote** (lui est connecté, Corde non) —
+      à faire dès que les adresses par course du nouveau site sont connues.
+    - **(c) À faire dès que le site est en ligne** : relever la vraie page (copie de diagnostic
+      `diagnostics/races/racecontrol.html` chez lui, ou navigateur), réécrire
+      `packages/ui/src/races/parse.ts` pour elle, montrer ce qu'elle donne en plus. Tant que la page
+      d'attente est servie, la source `racecontrol` ne donne aucune course et Corde s'appuie sur
+      `lmu.tools`.
+    - **(b) À faire chez lui après la mise à jour** : il lance Corde puis le jeu, roule deux minutes,
+      ouvre **Courses**, écrit « c'est fait » ; lire alors son journal, `api/status`, et comparer
+      `diagnostics/lmu-api/swagger-schema.json` à la copie d'avant.
+    **DiRT Rally 2.0 : publié en 1.15.0 (8 déc.), expérimental, rien n'est vérifié face au jeu.**
+    Crate `corde-dirt` (`packet.rs`, `convert.rs`, `source.rs`, `capture.rs`, `fake.rs`), outil
+    `dirt-probe` (`--port`, `--seconds`, `--dump`, `--read FICHIER [--csv]`), exemple `fake-dirt`,
+    `--source dirt`, `--dirt-udp-port` (20780), `--no-dirt-capture`, détection automatique
+    `[lmu, rf2, acc, ac, acevo, acrally, iracing, dirt]`, `GameId::DirtRally2` (`dirt_rally2`), tests
+    `dirt_frames.rs` (15) et `games_dirt.rs`, script `packaging/bump-version.py` (le numéro de
+    version partout où il est écrit). Décisions : ADR 0020 § J ; sécurité : SECURITY-MODEL §5 bis-5.
+    - **Ce que le pilote doit faire** : ajouter dans
+      `Documents\My Games\DiRT Rally 2.0\hardwaresettings\hardware_settings_config.xml`, sous la ligne
+      `<udp enabled=…`, la ligne `<udp enabled="true" extradata="3" ip="127.0.0.1" port="20780"
+      delay="1" />` (jeu fermé). Vérifié par recoupement seulement : les jeux de cet éditeur acceptent
+      plusieurs lignes `<udp>`.
+    - **Non vérifié, tout est à voir en jeu** : que le jeu envoie bien vers les deux ports ; comment
+      il dit l'arrivée (quatre façons guettées, voir `convert.rs`) ; si le chrono tourne pendant le
+      compte à rebours ; où la distance lit zéro ; l'ordre des roues ; les champs « incertains » ; ce
+      qu'il envoie dans ses menus, en pause, pendant un replay ; le rallycross.
+    - **Comment le vérifier sans rien lui demander de technique** : la source garde une copie des
+      paquets dans `%LOCALAPPDATA%\Corde\diagnostics\dirt-rally-2\packets-*.bin` ; la lire par le
+      pont, puis `dirt-probe --read <fichier>` (ou `--csv`) ici. Lui demander deux passages complets
+      de la même spéciale, Corde ouverte.
+    - **Ensuite** : une table longueur → nom de spéciale et régime → voiture quand des relevés le
+      permettent ; un bouton qui ajoute la ligne au fichier du jeu (action explicite, copie de
+      sauvegarde) ; DiRT Rally et DiRT 4 (même famille de paquets) ; retirer la copie des paquets une
+      fois le jeu vérifié.
+    **Étude du 26 nov. (gardée pour mémoire ; le code a suivi le 8 déc.)** — Le propriétaire
     demande « les autres jeux », « le prochain ça serait ac rallye » : Assetto Corsa Rally est déjà là
     (1.12.0), lu donc comme « un jeu de rallye » → DiRT Rally 2.0, premier jeu à **télémétrie UDP**.
     - **Côté jeu** : rien n'est publié tant que le pilote n'a pas modifié

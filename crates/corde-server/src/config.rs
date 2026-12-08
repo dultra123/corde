@@ -21,9 +21,9 @@ pub const DEFAULT_SYNC_INTERVAL_S: u64 = 300;
 #[clap(rename_all = "lower")]
 pub enum SourceKind {
     /// Whichever supported game is running (Le Mans Ultimate, rFactor 2, Assetto Corsa
-    /// Competizione, Assetto Corsa, Assetto Corsa EVO, Assetto Corsa Rally, iRacing),
-    /// looked for every 2 s while none is (add `--fallback-sim` to get the simulator
-    /// after 10 s).
+    /// Competizione, Assetto Corsa, Assetto Corsa EVO, Assetto Corsa Rally, iRacing,
+    /// DiRT Rally 2.0), looked for every 2 s while none is (add `--fallback-sim` to get
+    /// the simulator after 10 s).
     #[default]
     Auto,
     /// Built-in simulator (no game needed).
@@ -42,6 +42,8 @@ pub enum SourceKind {
     AcRally,
     /// iRacing only.
     Iracing,
+    /// DiRT Rally 2.0 only (the packets the game sends to `--dirt-udp-port`).
+    Dirt,
 }
 
 /// What this process is (`--role`).
@@ -175,6 +177,16 @@ pub struct ServerConfig {
     /// game's shared memory (tests and development).
     #[arg(long, hide = true)]
     pub iracing_shm: Option<PathBuf>,
+    /// DiRT Rally 2.0: the port of this PC (127.0.0.1 only, never another address) on which
+    /// Corde listens for the telemetry packets the game sends. The same number goes in the
+    /// game's configuration file (docs/JEUX.md). Corde only receives; it never answers.
+    #[arg(long, default_value_t = corde_dirt::DEFAULT_PORT, value_name = "PORT")]
+    pub dirt_udp_port: u16,
+    /// DiRT Rally 2.0: do not keep a copy of the packets of the last stages in
+    /// <data-dir>/diagnostics/dirt-rally-2 (three files of 16 MiB at most; a packet holds
+    /// no name and nothing about the driver).
+    #[arg(long)]
+    pub no_dirt_capture: bool,
     /// Record sessions to <data-dir>/corde.db + Parquet (default). See --no-record.
     #[arg(long, conflicts_with = "no_record")]
     pub record: bool,
@@ -241,6 +253,8 @@ impl Default for ServerConfig {
             acc_shm: None,
             rf2_shm: None,
             iracing_shm: None,
+            dirt_udp_port: corde_dirt::DEFAULT_PORT,
+            no_dirt_capture: false,
             record: false,
             no_record: false,
             record_rate: DEFAULT_RECORD_RATE_HZ,

@@ -42,6 +42,8 @@ pub enum GameId {
     AcRally,
     Iracing,
     Ams2,
+    /// DiRT Rally 2.0: stages too, heard over the packets the game sends.
+    DirtRally2,
     /// Built-in simulator used for demos and tests.
     Sim,
     #[default]

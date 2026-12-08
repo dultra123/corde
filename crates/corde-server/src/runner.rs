@@ -13,6 +13,7 @@ use corde_acc::{
     AccSource, AccSourceConfig, EvoSource, EvoSourceConfig, RallySource, RallySourceConfig,
 };
 use corde_core::{AutoSource, LapTracker, SourceError, TelemetrySource};
+use corde_dirt::{DirtSource, DirtSourceConfig};
 use corde_iracing::{IracingSource, IracingSourceConfig};
 use corde_lmu::rf2::{Rf2Source, Rf2SourceConfig};
 use corde_lmu::{LmuSource, LmuSourceConfig};
@@ -20,7 +21,7 @@ use corde_protocol::{GameEvent, GameId, TelemetryFrame};
 use corde_sim::{SimConfig, SimSource};
 use corde_store::Recorder;
 use std::collections::VecDeque;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread::JoinHandle;
@@ -57,6 +58,12 @@ pub enum SourceSpec {
     Iracing {
         file: Option<PathBuf>,
     },
+    /// DiRT Rally 2.0: the packets the game sends to this port of this machine;
+    /// `capture_dir` keeps a copy of the last ones.
+    Dirt {
+        port: u16,
+        capture_dir: Option<PathBuf>,
+    },
     /// Whichever of these games is running, the first of the list first.
     Auto(Vec<SourceSpec>),
 }
@@ -72,6 +79,7 @@ impl SourceSpec {
             SourceSpec::AcEvo { .. } => "acevo",
             SourceSpec::AcRally { .. } => "acrally",
             SourceSpec::Iracing { .. } => "iracing",
+            SourceSpec::Dirt { .. } => "dirt",
             SourceSpec::Auto(_) => "auto",
         }
     }
@@ -110,6 +118,13 @@ pub fn make_source(spec: &SourceSpec) -> anyhow::Result<Box<dyn TelemetrySource>
             Ok(Box::new(IracingSource::with_config(IracingSourceConfig {
                 file: file.clone(),
                 ..IracingSourceConfig::default()
+            })))
+        }
+        SourceSpec::Dirt { port, capture_dir } => {
+            Ok(Box::new(DirtSource::with_config(DirtSourceConfig {
+                port: *port,
+                capture_dir: capture_dir.clone(),
+                ..DirtSourceConfig::default()
             })))
         }
         SourceSpec::Auto(games) => Ok(Box::new(AutoSource::new(
@@ -153,6 +168,11 @@ impl SourcePlan {
         let iracing = SourceSpec::Iracing {
             file: cfg.iracing_shm.clone(),
         };
+        // The copy of its packets is turned on with the data folder (`capturing_in`).
+        let dirt = SourceSpec::Dirt {
+            port: cfg.dirt_udp_port,
+            capture_dir: None,
+        };
         let (primary, fallback, retry_max) = match cfg.source {
             SourceKind::Sim => (sim, None, Duration::from_secs(5)),
             SourceKind::Lmu => (
@@ -190,10 +210,16 @@ impl SourcePlan {
                 cfg.fallback_sim.then(|| sim.clone()),
                 Duration::from_secs(5),
             ),
+            SourceKind::Dirt => (
+                dirt,
+                cfg.fallback_sim.then(|| sim.clone()),
+                Duration::from_secs(5),
+            ),
             // auto: every game, looked for every 2 s while none is running. Le Mans
-            // Ultimate first (the game Corde was written for), see ADR 0020.
+            // Ultimate first (the game Corde was written for), see ADR 0020. The game
+            // that is listened for comes last: the others are asked, which is quicker.
             SourceKind::Auto => (
-                SourceSpec::Auto(vec![lmu, rf2, acc, ac, acevo, acrally, iracing]),
+                SourceSpec::Auto(vec![lmu, rf2, acc, ac, acevo, acrally, iracing, dirt]),
                 cfg.fallback_sim.then(|| sim.clone()),
                 Duration::from_secs(2),
             ),
@@ -204,6 +230,22 @@ impl SourcePlan {
             fallback_after: Duration::from_secs(10),
             retry_max,
         }
+    }
+
+    /// Lets the adapters that keep a diagnostic copy of what they hear keep it under
+    /// `data_dir` (DiRT Rally 2.0: `diagnostics/dirt-rally-2`).
+    pub fn capturing_in(mut self, data_dir: &Path) -> Self {
+        fn set(spec: &mut SourceSpec, data_dir: &Path) {
+            match spec {
+                SourceSpec::Dirt { capture_dir, .. } => {
+                    *capture_dir = Some(data_dir.join(corde_dirt::capture::DIR));
+                }
+                SourceSpec::Auto(games) => games.iter_mut().for_each(|g| set(g, data_dir)),
+                _ => {}
+            }
+        }
+        set(&mut self.primary, data_dir);
+        self
     }
 }
 
@@ -614,6 +656,27 @@ mod tests {
         cfg.source = SourceKind::Iracing;
         let plan = SourcePlan::from_config(&cfg);
         assert!(matches!(plan.primary, SourceSpec::Iracing { .. }));
+        // DiRT Rally 2.0: Corde's own port unless told otherwise; no copy of the packets
+        // until a data folder is given.
+        cfg.source = SourceKind::Dirt;
+        let plan = SourcePlan::from_config(&cfg);
+        assert!(matches!(
+            plan.primary,
+            SourceSpec::Dirt {
+                port: 20780,
+                capture_dir: None
+            }
+        ));
+        cfg.dirt_udp_port = 20790;
+        let plan = SourcePlan::from_config(&cfg).capturing_in(Path::new("data"));
+        let SourceSpec::Dirt { port, capture_dir } = &plan.primary else {
+            panic!("dirt expected, got {:?}", plan.primary);
+        };
+        assert_eq!(*port, 20790);
+        assert_eq!(
+            capture_dir.as_deref(),
+            Some(Path::new("data").join("diagnostics/dirt-rally-2").as_path())
+        );
         // auto: every game, Le Mans Ultimate first.
         cfg.source = SourceKind::Auto;
         let plan = SourcePlan::from_config(&cfg);
@@ -622,9 +685,21 @@ mod tests {
         };
         assert_eq!(
             games.iter().map(SourceSpec::name).collect::<Vec<_>>(),
-            ["lmu", "rf2", "acc", "ac", "acevo", "acrally", "iracing"]
+            ["lmu", "rf2", "acc", "ac", "acevo", "acrally", "iracing", "dirt"]
         );
         assert_eq!(plan.retry_max, Duration::from_secs(2));
+        // The copy of the packets reaches the game inside the list.
+        let plan = plan.capturing_in(Path::new("data"));
+        let SourceSpec::Auto(games) = &plan.primary else {
+            panic!("auto expected, got {:?}", plan.primary);
+        };
+        assert!(matches!(
+            games.last(),
+            Some(SourceSpec::Dirt {
+                capture_dir: Some(_),
+                ..
+            })
+        ));
         // Building it opens nothing: it succeeds without any game, and names none.
         let auto = make_source(&plan.primary).unwrap();
         assert_eq!(auto.info().game, corde_protocol::GameId::Unknown);

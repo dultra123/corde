@@ -8,6 +8,26 @@ crée la release `v<version>` et copie la section `## [<version>]` dans ses note
 Écrire pour le pilote : ce qui change pour lui, en quelques lignes, sans jargon. Le détail technique reste
 dans `docs/STATUS.md` et l'historique git.
 
+## [1.15.0] — 2026-12-08
+
+**Un huitième jeu : DiRT Rally 2.0 — expérimental, pas encore vérifié face au jeu.**
+
+- Corde lit DiRT Rally 2.0 : direct (vitesse, régime, rapport, pédales, freins), enregistrement, carte de la
+  spéciale. Comme pour Assetto Corsa Rally, **chaque passage d'une spéciale est compté comme un tour**, avec
+  le temps du jeu ; un passage relancé avant l'arrivée est un tour sans temps.
+- **Une ligne à ajouter, une fois, dans un fichier de réglages du jeu** — le jeu n'envoie rien sans elle.
+  Jeu fermé : **Documents** → **My Games** → **DiRT Rally 2.0** → **hardwaresettings** → ouvre
+  `hardware_settings_config.xml` avec le Bloc-notes, et sous la ligne qui commence par `<udp enabled=`
+  ajoute : `<udp enabled="true" extradata="3" ip="127.0.0.1" port="20780" delay="1" />`. Ne touche pas à
+  la ligne déjà là (c'est celle du logiciel de ton volant). Le pas à pas est dans
+  [Les jeux que Corde sait lire](https://github.com/dultra123/corde/blob/main/docs/JEUX.md).
+- Corde **écoute** ce que le jeu envoie, **sur ce PC seulement**, et ne répond jamais.
+- Le jeu ne donne aucun nom : la spéciale s'affiche par sa longueur (« 4.94 km »), la voiture par son régime
+  maximal (« 7800 rpm »). Pas de pneus, pas de classement, pas de temps intermédiaires.
+- Tant que ce jeu est expérimental, Corde garde dans son dossier de données une copie des mesures des
+  dernières spéciales (aucun nom dedans, 48 Mo au plus, rien n'est envoyé) : elle sert à corriger ce qui
+  serait faux. Dis ce que ça donne après deux passages de la même spéciale.
+
 ## [1.14.1] — 2026-11-27
 
 **Assetto Corsa Rally : Corde ne voyait pas le jeu. Corrigé.**

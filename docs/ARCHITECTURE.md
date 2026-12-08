@@ -44,6 +44,7 @@ corde/
 │  ├─ corde-lmu/              # adaptateur Le Mans Ultimate (+ parseur des résultats XML) ; module rf2 : rFactor 2, expérimental
 │  ├─ corde-acc/              # adaptateur des quatre Assetto Corsa : Competizione, le premier, EVO, Rally (expérimental)
 │  ├─ corde-iracing/          # adaptateur iRacing (expérimental)
+│  ├─ corde-dirt/             # adaptateur DiRT Rally 2.0 (expérimental) : paquets UDP écoutés sur 127.0.0.1
 │  ├─ corde-sim/              # simulateur LMU_Data pour dev/tests
 │  ├─ corde-store/            # enregistrement : SQLite + Parquet, résultats importés, lecture, CLI corde-store
 │  ├─ corde-engineer/         # ingénieur : analyse d'une session → rapport + 3 orientations de réglage

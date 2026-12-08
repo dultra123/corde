@@ -15,9 +15,9 @@ que l'on vise à chaque tour. Corde s'appelait anciennement Muret (nom de travai
 
 **Plusieurs jeux, sans rien choisir** (depuis la 1.7.0) : Corde trouve toute seule le jeu qui tourne. Le
 Mans Ultimate est le jeu de référence, complet et vérifié ; **rFactor 2**, **Assetto Corsa
-Competizione**, le premier **Assetto Corsa**, **Assetto Corsa EVO**, **Assetto Corsa Rally** et **iRacing**
-sont lus en version expérimentale (direct, enregistrement, chronos des tours ; en rallye, chaque passage d'une spéciale compte
-comme un tour). Chaque jeu a son **profil** : sa disposition de widgets et son tableau
+Competizione**, le premier **Assetto Corsa**, **Assetto Corsa EVO**, **Assetto Corsa Rally**, **iRacing** et
+**DiRT Rally 2.0** sont lus en version expérimentale (direct, enregistrement, chronos des tours ; en rallye,
+chaque passage d'une spéciale compte comme un tour). Chaque jeu a son **profil** : sa disposition de widgets et son tableau
 de bord, que Corde remet quand elle le détecte. D'autres jeux sont prévus : voir
 [Les jeux que Corde sait lire](docs/JEUX.md).
 
@@ -391,6 +391,7 @@ corde/
 │  ├─ corde-lmu/              # adaptateur Le Mans Ultimate et rFactor 2 (+ outils lmu-probe, rf2-probe, lmu-shm-fake)
 │  ├─ corde-acc/              # adaptateur des quatre Assetto Corsa (Competizione, le premier, EVO, Rally), expérimental (+ outil acc-probe)
 │  ├─ corde-iracing/          # adaptateur iRacing, expérimental, en lecture seule (+ outil iracing-probe)
+│  ├─ corde-dirt/             # adaptateur DiRT Rally 2.0, expérimental : paquets UDP écoutés sur 127.0.0.1, jamais de réponse (+ outil dirt-probe)
 │  ├─ corde-sim/              # simulateur LMU_Data pour développer sans le jeu
 │  ├─ corde-store/            # enregistrement des sessions : SQLite + Parquet (+ CLI corde-store)
 │  ├─ corde-engineer/         # ingénieur de course : analyse d'une session → rapport + 3 orientations

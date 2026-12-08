@@ -31,6 +31,7 @@ code ; s'il devient faux, c'est un bogue à signaler.
 | Source | Quoi |
 |---|---|
 | Mémoire partagée du jeu qui tourne (Le Mans Ultimate : `LMU_Data` ; Assetto Corsa Competizione, Assetto Corsa, Assetto Corsa EVO, Assetto Corsa Rally et iRacing : celle que chacun publie ; rFactor 2 : celle du plugin de mémoire partagée livré avec le jeu) | la télémétrie en direct : ta voiture, la session, la météo, et le classement en direct (avec les noms des autres pilotes, pour Le Mans Ultimate et iRacing). Corde n'y écrit rien et n'envoie aucune commande au jeu |
+| Paquets de télémétrie que DiRT Rally 2.0 envoie (depuis la 1.15), reçus sur ton PC seulement (`127.0.0.1`, port 20780) | les mesures de ta voiture sur la spéciale : vitesse, régime, pédales, freins, chrono, distance. Ces paquets ne contiennent aucun nom. Corde les écoute sans jamais rien renvoyer, et ne touche pas au fichier de réglages du jeu : la ligne qui active l'envoi, c'est toi qui l'ajoutes |
 | API locale du jeu (`http://127.0.0.1:6397`, sur ton PC) | uniquement des requêtes de lecture (`GET`) d'une liste fermée : description de l'API, données du garage (limites des réglages de ta voiture). Jamais ton profil, jamais de ticket d'authentification, jamais une écriture |
 | Fichiers de résultats du jeu (`UserData\Log\Results\*.xml`) | tes résultats de course, de qualification et d'essais. **Ils contiennent les noms et les temps des autres pilotes de la session** |
 | Fichiers de réglages du jeu (`UserData\player\Settings\…\*.svm`) et `UserData\player\Settings.JSON` | tes réglages de voiture (pour proposer des modifications) et le port de l'API locale du jeu |
@@ -50,6 +51,10 @@ Dans son **dossier de données**, `%LOCALAPPDATA%\Corde` (sous Linux : `~/.local
 - `diagnostics\lmu-api\` : une copie de la description de l'API locale du jeu et des données du garage ;
 - `diagnostics\races\` : seulement si une page de planning n'a pas pu être lue, la copie de cette page
   publique (une par site, remplacée à chaque fois) ;
+- `diagnostics\dirt-rally-2\` : seulement si tu roules sur DiRT Rally 2.0, et tant que ce jeu est
+  expérimental : une copie des paquets des dernières spéciales (un toutes les 50 ms ; trois fichiers de
+  16 Mo au plus, les plus anciens effacés). Des mesures de la voiture, aucun nom. Elle sert à corriger la
+  lecture de ce jeu ; tu peux l'effacer quand tu veux ;
 - `logs\` (application de bureau) : le journal. Il peut contenir des chemins de ton PC (donc le nom de ton
   compte Windows) et ton nom de pilote.
 - seulement si tu as appairé un serveur Corde : `hub-link.json` (adresse du serveur et clé de ce PC auprès de

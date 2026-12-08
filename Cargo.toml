@@ -6,6 +6,7 @@ members = [
     "crates/corde-lmu",
     "crates/corde-acc",
     "crates/corde-iracing",
+    "crates/corde-dirt",
     "crates/corde-sim",
     "crates/corde-store",
     "crates/corde-engineer",
@@ -17,7 +18,7 @@ members = [
 exclude = ["apps/desktop/src-tauri"]
 
 [workspace.package]
-version = "1.14.1"
+version = "1.15.0"
 edition = "2021"
 repository = "https://github.com/dultra123/corde"
 authors = ["dultra__"]
@@ -29,6 +30,7 @@ corde-protocol = { path = "crates/corde-protocol" }
 corde-core = { path = "crates/corde-core" }
 corde-lmu = { path = "crates/corde-lmu" }
 corde-acc = { path = "crates/corde-acc" }
+corde-dirt = { path = "crates/corde-dirt" }
 corde-iracing = { path = "crates/corde-iracing" }
 corde-store = { path = "crates/corde-store" }
 corde-engineer = { path = "crates/corde-engineer" }

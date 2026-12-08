@@ -3,8 +3,8 @@
 - **Statut** : **décidée** — 2026-11-17 (demande du propriétaire, 16 nov. : que la télémétrie soit récupérée
   « sur tous les jeux de course de manière automatisée » — on se connecte à LMU, ça récupère ; à une course
   en ACC, ça récupère).
-- **Source** : `crates/corde-core/src/auto.rs`, `crates/corde-acc/`, `crates/corde-server/src/runner.rs`,
-  `packages/ui/src/lib/games.ts`, `docs/JEUX.md`.
+- **Source** : `crates/corde-core/src/auto.rs`, `crates/corde-acc/`, `crates/corde-dirt/` (§ J),
+  `crates/corde-server/src/runner.rs`, `packages/ui/src/lib/games.ts`, `docs/JEUX.md`.
 
 ## Contexte
 
@@ -96,11 +96,11 @@ l'analyse est indicative et que les réglages proposés ne s'appliquent pas.
 
 Le propriétaire a dit (17 nov.) posséder tous les jeux de la liste : chacun pourra être vérifié chez lui.
 Fait : le premier Assetto Corsa (1.8.0), iRacing (1.9.0, § D ci-dessous), Assetto Corsa EVO (1.11.0, § G),
-Assetto Corsa Rally (1.12.0, § H), rFactor 2 (1.13.0, § I). Ensuite, d'après sa bibliothèque
-(liste du 21 nov. 2026) : Automobilista 2 et Project CARS 2 (une même mémoire partagée), RaceRoom, puis
-les jeux à télémétrie UDP — F1 24 et 2021, DiRT Rally 2.0, Forza Motorsport et Horizon, BeamNG.drive (une
-option à activer dans le jeu, et un port à écouter : à étudier avec le modèle de sécurité). Les consoles ne
-sont pas prévues.
+Assetto Corsa Rally (1.12.0, § H), rFactor 2 (1.13.0, § I), DiRT Rally 2.0 (1.15.0, § J : le premier jeu
+écouté par le réseau, demandé après Assetto Corsa Rally). Ensuite, d'après sa bibliothèque (liste du
+21 nov. 2026) : Automobilista 2 et Project CARS 2 (une même mémoire partagée), RaceRoom, puis les autres
+jeux à télémétrie UDP — F1 24 et 2021, DiRT Rally et DiRT 4, Forza Motorsport et Horizon, BeamNG.drive
+(une option à activer dans le jeu ; l'écoute se fait comme au § J). Les consoles ne sont pas prévues.
 
 ## D. iRacing (1.9.0)
 
@@ -294,6 +294,56 @@ Décisions :
 - **Rien n'est vérifié face au jeu** ; l'étape d'activation du plugin vient de la documentation d'outils
   tiers.
 
+## J. DiRT Rally 2.0 (1.15.0) : le premier jeu qu'on écoute
+
+- **Un module à part** (`crates/corde-dirt`) : le jeu ne publie aucune mémoire partagée. Il **envoie** des
+  paquets UDP à l'adresse et au port écrits dans son fichier de réglages
+  (`hardware_settings_config.xml`), et seulement si une ligne le lui demande.
+- **Source** : aucun document de l'éditeur. Le paquet (66 nombres à virgule de 32 bits, 264 octets, avec
+  `extradata="3"`) est réécrit d'après ce que plusieurs lecteurs libres indépendants en lisent, là où ils
+  sont d'accord ; les champs sur lesquels ils ne s'accordent pas sont marqués incertains dans
+  `packet.rs`, et rien d'important n'en dépend. **Rien n'est vérifié face au jeu.**
+- **Écouter, c'est ouvrir un port : les règles** (reprises dans `docs/SECURITY-MODEL.md`) :
+  1. le port est ouvert sur **`127.0.0.1` seulement** — jamais sur une adresse du réseau, quel que soit le
+     réglage « accès depuis mon téléphone » ; rien d'extérieur au PC ne peut l'atteindre ;
+  2. la prise est **seulement lue** : Corde n'envoie jamais rien, ni au jeu ni à l'expéditeur d'un paquet ;
+  3. un datagramme n'est pris que s'il a **exactement la taille** d'un paquet et que ses nombres sont
+     ceux d'une voiture (finis, dans des bornes larges) ; le reste est ignoré ;
+  4. la lecture est bornée (4096 datagrammes par regard, 100 trames par seconde au plus) : un programme
+     local qui inonde le port ne bloque rien ;
+  5. un port à elle, **20780**, et non le 20777 du jeu : celui-là est d'ordinaire pris par le logiciel du
+     volant ou d'un siège, et un port n'a qu'un auditeur. Le jeu accepte plusieurs lignes `<udp …/>`.
+  Ce qu'un programme local malveillant pourrait y gagner : faire afficher de fausses mesures — ce qu'il
+  peut déjà faire avec la mémoire partagée de n'importe quel autre jeu.
+- **Corde ne modifie pas le fichier de réglages du jeu** : c'est le pilote qui y ajoute la ligne, une fois
+  (`docs/JEUX.md`). Les adaptateurs ne font que lire (§ B) ; écrire dans un fichier que d'autres logiciels
+  réécrivent aussi demanderait de toute façon une action explicite.
+- **Détection** : la prise reste ouverte entre deux regards (c'est ainsi qu'on entend le jeu arriver).
+  Rien n'attendait : pas de jeu, réponse immédiate. Quelque chose attendait : la source patiente jusqu'à
+  150 ms pour un paquet **neuf** d'une épreuve chargée — des paquets vieux de deux secondes ne disent pas
+  que le jeu envoie encore. Le jeu vient en dernier dans la liste : les autres se demandent, c'est plus
+  court que d'écouter.
+- **Chaque passage est un tour**, comme au § H. Le départ : le chrono quitte zéro. L'arrivée est ce que
+  personne ne sait d'avance ; toutes les façons dont le jeu peut la dire sont guettées, la plus officielle
+  d'abord : le jeu publie le temps de la spéciale ; le chrono s'arrête alors que la voiture roule encore
+  (2 m) ; le chrono repart de zéro à moins de 30 m du bout ; et, si rien de tout cela ne vient dans les
+  deux secondes, la longueur de la spéciale atteinte (le temps est alors celui du chrono à cet instant).
+  Un chrono qui revient à zéro ailleurs est un passage abandonné : un tour sans temps. Les tours d'une
+  manche de rallycross se suivent de la même façon.
+- **Le jeu se tait en pause** : après une demi-seconde de silence, le dernier paquet est montré une fois
+  comme une pause ; après une minute, l'épreuve est tenue pour quittée (comme au § H).
+- **Aucun nom dans les paquets** : la spéciale est nommée par sa longueur, la voiture par son régime
+  maximal. Une table des spéciales pourra venir quand des relevés en jeu la permettront.
+- **Une copie des paquets, tant que le jeu est expérimental** : la leçon du § H (amendement) est qu'un
+  module écrit sans le jeu doit être confronté au jeu au plus vite, et que demander au pilote de lancer
+  des commandes n'est pas raisonnable. La source garde donc dans le dossier de données de Corde
+  (`diagnostics/dirt-rally-2`) un paquet toutes les 50 ms des dernières connexions : trois fichiers de
+  16 Mio au plus. Un paquet ne contient ni nom ni rien du pilote. Rien n'est envoyé ; `--no-dirt-capture`
+  l'empêche. À retirer (ou à mettre derrière un réglage) quand le jeu sera vérifié.
+- **Profil du jeu** : sans les widgets Pneus, Classement, Écarts et Électronique.
+- **Hypothèses à confirmer en jeu** : marquées `TODO(verify-in-game)` dans `convert.rs` — d'abord que le
+  jeu envoie bien vers deux ports, puis le départ et l'arrivée.
+
 ## Alternatives écartées
 
 - **Demander le jeu dans les réglages** : c'est exactement ce que le propriétaire ne veut pas.
@@ -304,6 +354,12 @@ Décisions :
   sûr que « ses données sont là et vivantes ».
 - **Publier l'adaptateur ACC sans le dire non vérifié** : un chrono faux en silence coûte plus cher qu'une
   mention.
+- **Écouter DiRT Rally 2.0 sur son port habituel (20777)** : il est presque toujours déjà pris, et prendre
+  la place du logiciel du volant casserait ses réglages de retour de force.
+- **Écouter sur toutes les adresses** (pour un jeu qui tournerait sur un autre PC) : un port ouvert au
+  réseau pour un cas que personne n'a demandé.
+- **Que Corde ajoute elle-même la ligne au fichier du jeu** : possible plus tard, sur un bouton ; pas tant
+  que le reste n'est pas vérifié.
 
 ## Vérification
 
@@ -320,5 +376,12 @@ Décisions :
   (580 et 684 octets) calculées à la main ; page convertie champ par champ ; trame, pneus et tours depuis
   un faux jeu qui écrit son format ; chaque source ne répond qu'à son jeu ; dans `games_auto.rs`, après
   Competizione, une session du premier Assetto Corsa est reconnue et enregistrée sous `game: ac`.
+- DiRT Rally 2.0 (`corde-dirt`) : taille du paquet (264 octets) et place des champs sur lesquels les
+  lecteurs s'accordent ; tailles et contenus étrangers refusés ; un passage compté comme un tour par le
+  vrai `LapTracker` pour chacune des quatre façons de dire l'arrivée ; abandon, pause, épreuve rejointe en
+  route, changement d'épreuve, tours de rallycross ; la source sur de vrais datagrammes de la boucle
+  locale : adresse d'écoute `127.0.0.1`, rien n'est jamais renvoyé, silence → pause → épreuve quittée,
+  port déjà pris, copie des paquets bornée ; `corde-server/tests/games_dirt.rs` : un serveur en
+  `--source auto` entend le (faux) jeu, l'enregistre sous `game: dirt_rally2`, compte ses passages.
 - **Non vérifié** : face aux jeux réels (le lecteur Windows compile et ses essais passent dans
   l'intégration continue, sans jeu) ; les hypothèses listées dans `docs/JEUX.md`.

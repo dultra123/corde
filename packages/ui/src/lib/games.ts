@@ -13,6 +13,7 @@ const NAMES: Partial<Record<GameId, { name: string; short: string }>> = {
   ac_evo: { name: "Assetto Corsa EVO", short: "AC EVO" },
   ac_rally: { name: "Assetto Corsa Rally", short: "AC Rally" },
   iracing: { name: "iRacing", short: "iRacing" },
+  dirt_rally2: { name: "DiRT Rally 2.0", short: "DR2" },
 };
 
 /** The full name of a game, « » for the simulator and what is not known. */
@@ -33,7 +34,8 @@ export function isExperimentalGame(id: GameId | null | undefined): boolean {
     id === "ac" ||
     id === "ac_evo" ||
     id === "ac_rally" ||
-    id === "iracing"
+    id === "iracing" ||
+    id === "dirt_rally2"
   );
 }
 
@@ -84,6 +86,9 @@ const TRAITS: Partial<Record<GameId, Partial<GameTraits>>> = {
   ac_rally: { standings: false, gaps: false, electronics: false },
   // Tyres are only measured at a stop in the pits, brakes never.
   iracing: { tyres: false, brakes: false },
+  // A stage is driven alone; the packets of the game hold the brakes' temperatures, but
+  // neither the tyres' nor any driver aid.
+  dirt_rally2: { tyres: false, standings: false, gaps: false, electronics: false },
 };
 
 export function gameTraits(id: GameId | null | undefined): GameTraits {
@@ -99,6 +104,7 @@ export const PROFILE_GAMES: readonly GameId[] = [
   "ac_evo",
   "ac_rally",
   "iracing",
+  "dirt_rally2",
 ];
 
 /**
@@ -106,7 +112,7 @@ export const PROFILE_GAMES: readonly GameId[] = [
  * a line, not a loop.
  */
 export function isPointToPoint(id: GameId | null | undefined): boolean {
-  return id === "ac_rally";
+  return id === "ac_rally" || id === "dirt_rally2";
 }
 
 /**

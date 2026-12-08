@@ -1,6 +1,6 @@
 # Corde — fiche de présentation
 
-> À jour pour la **version 1.14.1** (27 novembre 2026). Cette fiche rassemble, en un seul endroit, ce qu'il
+> À jour pour la **version 1.15.0** (8 décembre 2026). Cette fiche rassemble, en un seul endroit, ce qu'il
 > faut pour présenter Corde (site, page de présentation, annonce) : ce qu'elle fait, où elle tourne, ce qui
 > est nouveau, ce qui arrive, les images et les liens. Elle ne dit que ce qui existe ; le détail et l'état
 > exact de chaque partie sont dans le [README](../README.md) et dans [STATUS.md](STATUS.md).
@@ -11,9 +11,9 @@
 
 Depuis la 1.7.0, Corde trouve toute seule le jeu qui tourne et lit aussi **Assetto Corsa Competizione**,
 depuis la 1.8.0 le premier **Assetto Corsa**, depuis la 1.9.0 **iRacing**, depuis la 1.11.0 **Assetto Corsa
-EVO**, depuis la 1.12.0 **Assetto Corsa Rally** et, depuis la 1.13.0, **rFactor 2**, tous en version
-expérimentale (Competizione et iRacing
-ont été essayés en jeu le 21 novembre 2026 ; les autres pas encore). Le Mans Ultimate reste le jeu de
+EVO**, depuis la 1.12.0 **Assetto Corsa Rally**, depuis la 1.13.0 **rFactor 2** et, depuis la 1.15.0,
+**DiRT Rally 2.0**, tous en version expérimentale (Competizione et iRacing ont été essayés en jeu le
+21 novembre 2026, Assetto Corsa Rally corrigé d'après le jeu le 27 ; les autres pas encore). Le Mans Ultimate reste le jeu de
 référence : c'est le seul pour lequel tout est disponible et vérifié.
 
 Version plus longue : Corde tourne à côté du jeu. Elle lit la télémétrie de Le Mans Ultimate, l'affiche en
@@ -27,10 +27,10 @@ Le nom vient du **point de corde** : l'endroit où la trajectoire idéale touche
 
 | | |
 |---|---|
-| Version actuelle | **1.14.1** (27 novembre 2026) |
+| Version actuelle | **1.15.0** (8 décembre 2026) |
 | Prix | Gratuit |
 | Licence | Logiciel libre, GPL-3.0-or-later ; code source public |
-| Jeux | Le Mans Ultimate (complet, vérifié) ; Assetto Corsa Competizione (expérimental, depuis la 1.7.0) ; Assetto Corsa (expérimental, depuis la 1.8.0) ; iRacing (expérimental, depuis la 1.9.0) ; Assetto Corsa EVO (expérimental, depuis la 1.11.0) ; Assetto Corsa Rally (expérimental, depuis la 1.12.0) ; rFactor 2 (expérimental, depuis la 1.13.0). Détection automatique. Détail : [JEUX.md](JEUX.md) |
+| Jeux | Le Mans Ultimate (complet, vérifié) ; Assetto Corsa Competizione (expérimental, depuis la 1.7.0) ; Assetto Corsa (expérimental, depuis la 1.8.0) ; iRacing (expérimental, depuis la 1.9.0) ; Assetto Corsa EVO (expérimental, depuis la 1.11.0) ; Assetto Corsa Rally (expérimental, depuis la 1.12.0) ; rFactor 2 (expérimental, depuis la 1.13.0) ; DiRT Rally 2.0 (expérimental, depuis la 1.15.0). Détection automatique. Détail : [JEUX.md](JEUX.md) |
 | PC | Windows (64 bits), installeur `Corde_<version>_x64-setup.exe` |
 | Téléphone | Navigateur du téléphone, application iPhone (iOS 17 ou plus récent), application Android (Android 8 ou plus récent) |
 | Serveur maison (facultatif) | Corde serveur, pour Raspberry Pi 5 (Linux arm64), Linux x64, ou un NAS avec Docker (Synology : Container Manager) |
@@ -79,6 +79,12 @@ sous le nom de son jeu.
   convertisseur : direct, enregistrement, chronos officiels et secteurs, classement et écarts, pneus,
   freins, carburant, carte. Un plugin livré avec le jeu est à activer une fois dans ses options. Le jeu
   ne publie pas le niveau des aides. Pas encore vérifié face au jeu.
+- **DiRT Rally 2.0** — **expérimental**, depuis la 1.15.0 : direct, enregistrement, carte de la spéciale,
+  températures des freins ; chaque passage d'une spéciale est compté comme un tour, avec le temps du jeu.
+  Une ligne est à ajouter une fois dans un fichier de réglages du jeu, pour qu'il envoie ses mesures ;
+  Corde les écoute sur le PC seulement et ne répond jamais. Le jeu ne donne ni le nom de la spéciale ni
+  celui de la voiture (Corde affiche la longueur de l'une, le régime maximal de l'autre), ni les pneus, ni
+  de classement. Pas encore vérifié face au jeu.
 - **Prévus, sans date** : Automobilista 2 et Project CARS 2, RaceRoom.
   L'état de chacun est tenu à jour dans [JEUX.md](JEUX.md).
 
@@ -89,7 +95,7 @@ il ne publie rien (iRacing : pas de pneus ni de freins ; Assetto Corsa Competizi
 classement) ;
 on peut les remettre. Tout se règle dans Réglages → Profils par jeu, et se coupe d'un interrupteur.
 
-Corde ne fait que lire ce que le jeu publie : elle n'écrit rien dans le jeu.
+Corde ne fait que lire ce que le jeu publie (ou écouter ce qu'il envoie) : elle n'écrit rien dans le jeu.
 
 Image : aucune pour l'instant (l'accueil affiche « Jeu détecté — » suivi du nom du jeu).
 
@@ -293,6 +299,9 @@ redémarrer. Chaque version est signée et vérifiée avant l'installation ; rie
 
 ## Nouveautés
 
+- **1.15.0 (8 décembre 2026)** — un huitième jeu, en version expérimentale : DiRT Rally 2.0 (direct,
+  enregistrement, chaque passage d'une spéciale compté comme un tour). Une ligne à ajouter une fois dans
+  un fichier de réglages du jeu ; Corde écoute sur le PC seulement.
 - **1.14.1 (27 novembre 2026)** — correction : Assetto Corsa Rally n'était pas détecté (le jeu ne remplit
   pas tout ce que ses pages prévoient). Corde lit maintenant ce que le jeu écrit vraiment.
 - **1.14.0 (26 novembre 2026)** — le Studio exporte un tableau de bord pour l'écran d'un volant MOZA
@@ -360,7 +369,7 @@ Le détail de chaque version est dans le [journal des versions](../CHANGELOG.md)
 - Signature de l'installeur Windows (aujourd'hui, Windows affiche un avertissement à l'installation).
 - D'autres simulateurs (Automobilista 2, Project CARS 2, RaceRoom…), et la suite pour les jeux
   expérimentaux (rFactor 2, Assetto Corsa Competizione, Assetto Corsa, Assetto Corsa EVO, Assetto Corsa
-  Rally, iRacing) :
+  Rally, iRacing, DiRT Rally 2.0) :
   vérification en jeu, temps par secteur, classement complet.
 
 ## Engagements
@@ -412,8 +421,9 @@ Pour rester exact :
 - pas « Corde pilote l'écran du volant » ni « compatible MOZA » : Corde **exporte un fichier** pour
   l'écran d'un volant MOZA KS Pro ou CS Pro, expérimental, pas encore vu sur un volant ;
 - pas « compatible » ni « vérifié » pour rFactor 2, Assetto Corsa Competizione, Assetto Corsa, Assetto
-  Corsa EVO, Assetto Corsa Rally et iRacing : toujours « expérimental » (Competizione et iRacing :
-  « essayés en jeu » ; les quatre autres : « pas encore vérifié face au jeu ») ; et aucun jeu de la liste « prévus »
-  comme disponible ;
+  Corsa EVO, Assetto Corsa Rally, iRacing et DiRT Rally 2.0 : toujours « expérimental » (Competizione et
+  iRacing : « essayés en jeu » ; Assetto Corsa Rally : « corrigé d'après le jeu, comptage des passages à
+  voir » ; les autres : « pas encore vérifié face au jeu ») ; et aucun jeu de la liste « prévus » comme
+  disponible ;
 - pas de promesse de date pour ce qui est « à venir » ;
 - l'auteur est présenté sous son pseudonyme, **dultra__**.

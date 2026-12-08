@@ -17,6 +17,9 @@ mot de passe** : c'est voulu, Corde vise un PC de jeu et le réseau de la maison
 autrement :
 
 - **Par défaut, le serveur n'écoute que sur `127.0.0.1`** : seul le PC lui-même peut l'ouvrir.
+- Depuis la 1.15, sur le PC de jeu, Corde écoute aussi le **port UDP 20780, sur `127.0.0.1` seulement et
+  quel que soit le réglage ci-dessous** : c'est là que DiRT Rally 2.0 envoie sa télémétrie. Ce port ne sert
+  aucune requête : il est seulement lu (§5 bis-5). Le serveur de la maison (mode hub) ne l'ouvre pas.
 - L'accès depuis le réseau local (téléphone, tablette, OBS sur un autre PC) s'active par le bouton « Activer
   l'accès depuis mon téléphone » de l'écran d'accueil (réglage `lan_access` de `settings.json`, appliqué au
   redémarrage), ou par `--lan` / `--bind` en mode console. Le serveur écoute alors sur toutes les interfaces.
@@ -238,7 +241,9 @@ et `$rFactor2SMMP_Scoring$`, ouvertes **en lecture seule**, tailles vérifiées 
 zones d'entrée du même plugin, par lesquelles d'autres programmes commandent le jeu, ne sont **jamais
 ouvertes** ; ADR 0020, § I), iRacing depuis la 1.9 (`corde-iracing` : une zone nommée ouverte
 **en lecture seule** ; chaque position et chaque taille qu'elle annonce est comparée à sa taille réelle
-avant toute lecture ; **aucune commande n'est envoyée au jeu**, bien qu'il en accepte ; ADR 0020, § D) ; `GET` vers l'API locale du jeu
+avant toute lecture ; **aucune commande n'est envoyée au jeu**, bien qu'il en accepte ; ADR 0020, § D) ; écoute des paquets de
+DiRT Rally 2.0 depuis la 1.15 (`corde-dirt` : une prise UDP sur `127.0.0.1`, **seulement lue**, §5 bis-5) ;
+`GET` vers l'API locale du jeu
 (`http://127.0.0.1:6397`, liste fermée de chemins en lecture seule, `lmu_api.rs`, `lmu_garage.rs`) avec
 copie dans `diagnostics/lmu-api/` du dossier de données ; lecture des fichiers de résultats toutes les 60 s ;
 rappels des courses choisies toutes les 5 s (`races/mod.rs` : message `race_reminder` diffusé sur `/ws`,
@@ -402,6 +407,37 @@ que sur demande.
 - **Hors de Corde** : ce que le logiciel du fabricant, ou un logiciel tiers choisi par le pilote, fait
   du fichier et de la base. Le guide (`docs/VOLANT-MOZA.md`) le dit, et dit que la voie du logiciel tiers
   n'est ni livrée ni vérifiée par Corde.
+
+## 5 bis-5. Écoute de DiRT Rally 2.0 (1.15.0, ADR 0020 § J)
+
+C'est le premier jeu que Corde ne lit pas dans la mémoire du PC : il **envoie** des paquets UDP. Corde
+ouvre donc un port de plus. Ce qui le borne (`crates/corde-dirt/src/source.rs`) :
+
+- **`127.0.0.1` seulement.** L'adresse est écrite en dur ; ni `--lan`, ni `--bind`, ni le réglage « accès
+  depuis mon téléphone » ne la changent. Un appareil du réseau ne peut pas atteindre ce port ; seul un
+  programme de ce PC le peut. Seul le numéro du port se règle (`--dirt-udp-port`, 20780 par défaut).
+- **Lecture seule.** La prise n'est jamais utilisée pour envoyer : ni réponse au jeu, ni accusé à
+  l'expéditeur, ni rediffusion. Test : `the_source_hears_the_game_on_this_machine_and_never_answers`.
+- **Ce qui est accepté.** Un datagramme de **264 octets exactement**, fait de 66 nombres finis dont les
+  principaux sont dans des bornes larges (vitesse, régime, pédales, rapport, longueur). Tout le reste est
+  ignoré. Aucun texte, aucun chemin, aucune longueur annoncée n'est lu dans un paquet : il n'y a que des
+  nombres à des places fixes, convertis en mesures affichées. Rien de ce qu'un paquet contient ne devient
+  un nom de fichier, une adresse ou une commande.
+- **Bornes.** 4096 datagrammes lus par regard au plus, 100 trames par seconde au plus ; le tampon de
+  lecture fait 2 Kio. Un programme local qui inonde le port ne ralentit que cette lecture-là.
+- **Ce qu'un programme local peut en faire** : envoyer de faux paquets, donc faire afficher et enregistrer
+  de fausses mesures sous le nom de ce jeu. C'est le même pouvoir qu'il a déjà sur n'importe quel jeu lu
+  par la mémoire partagée (créer des zones au nom du jeu), et il suppose du code qui tourne déjà sous le
+  compte du pilote : hors du modèle de menace (§2).
+- **Port déjà pris** : Corde ne force rien (pas de partage de port) ; elle le dit dans l'état de la source
+  et réessaie au regard suivant.
+- **La copie de diagnostic.** Tant que ce jeu est expérimental, un paquet accepté toutes les 50 ms est
+  copié dans `<data-dir>/diagnostics/dirt-rally-2/packets-<date>.bin` : trois fichiers de 16 Mio au plus,
+  les plus anciens effacés (seuls les fichiers `packets-*.bin` de ce dossier le sont). Seuls des paquets
+  **acceptés** y vont — jamais ce qu'un autre programme aurait envoyé d'autre sur ce port. Un paquet ne
+  contient ni nom ni identifiant. Rien n'est envoyé nulle part ; `--no-dirt-capture` l'empêche.
+- **Le fichier de réglages du jeu** n'est ni lu ni écrit par Corde : c'est le pilote qui y ajoute la ligne
+  (`docs/JEUX.md`).
 
 ## 5 bis. Mises à jour de l'application de bureau (0.6)
 

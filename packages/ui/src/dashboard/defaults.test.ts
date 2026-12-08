@@ -78,6 +78,14 @@ describe("the layouts proposed for a game", () => {
     expect(kinds("ac_rally", "desktop")).toEqual(
       expect.arrayContaining(["laps", "inputs", "tyres", "brakes", "map", "fuel"]),
     );
+    // DiRT Rally 2.0: a stage driven alone, brakes but no tyres in its packets.
+    expect(kinds("dirt_rally2", "desktop")).toEqual(
+      expect.not.arrayContaining(["standings", "gaps", "electronics", "tyres"]),
+    );
+    expect(kinds("dirt_rally2", "desktop")).toEqual(
+      expect.arrayContaining(["laps", "inputs", "brakes", "map"]),
+    );
+    expect(kinds("dirt_rally2", "mobile")).not.toContain("tyres");
     expect(kinds("ac_evo", "desktop")).not.toContain("standings");
     expect(kinds("ac_evo", "desktop")).toEqual(
       expect.arrayContaining(["tyres", "brakes", "gaps", "electronics"]),
