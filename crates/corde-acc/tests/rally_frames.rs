@@ -357,13 +357,62 @@ fn a_stage_joined_on_the_way_is_not_timed_the_next_one_is() {
     assert_eq!(first.lap.lap_number, -1);
 }
 
+/// Seen at the owner's (1.12.0 to 1.15.1): one empty session named « unknown » after each
+/// stage. The game empties its static page a few seconds before its pages stop moving.
+#[test]
+fn leaving_a_stage_does_not_start_a_session_under_no_name() {
+    let dir = temp_dir("leaving");
+    let mut source = RallySource::with_config(RallySourceConfig {
+        dir: Some(dir.clone()),
+        stall_timeout: Duration::from_millis(300),
+        idle_timeout: Duration::from_secs(5),
+    });
+    let fake = FakeRallyStage::default();
+    assert!(source.connect().is_err(), "first look");
+    fake.at(20.0).write_dir(&dir).unwrap();
+    assert!(source.connect().is_err(), "the pages must move");
+    fake.at(20.1).write_dir(&dir).unwrap();
+    source.connect().unwrap();
+    let driving = source.poll().unwrap().expect("a frame");
+    let (stage, car) = (
+        driving.session.track_name.clone(),
+        driving.player.as_ref().unwrap().vehicle_model.clone(),
+    );
+    assert_eq!(stage, "Alsace Steigenbach");
+
+    // The stage is left: no names any more, the pages still move for a moment.
+    for t in [20.2, 20.3, 20.4] {
+        std::thread::sleep(Duration::from_millis(15));
+        let mut raw = fake.at(t);
+        raw.statics.iter_mut().for_each(|b| *b = 0);
+        raw.write_dir(&dir).unwrap();
+        let f = source.poll().unwrap().expect("a frame");
+        assert_eq!(f.session.track_name, stage, "the same session, not another");
+        assert_eq!(f.player.as_ref().unwrap().vehicle_model, car);
+    }
+    // Then nothing moves: the stage is over for Corde too…
+    std::thread::sleep(Duration::from_millis(350));
+    assert!(matches!(source.poll(), Err(SourceError::NotAvailable(_))));
+    // … and pages without a name are never taken again, moving or not.
+    for t in [20.5, 20.6] {
+        let mut raw = fake.at(t);
+        raw.statics.iter_mut().for_each(|b| *b = 0);
+        raw.write_dir(&dir).unwrap();
+        let err = source.connect().unwrap_err();
+        assert!(
+            matches!(&err, SourceError::NotAvailable(why) if why.contains("ne publie pas son nom")),
+            "{err}"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn the_source_tells_this_game_from_the_two_others() {
     let dir = temp_dir("source");
     let mut source = RallySource::with_config(RallySourceConfig {
         dir: Some(dir.clone()),
         stall_timeout: Duration::from_millis(300),
-        name_wait: Duration::from_millis(150),
         idle_timeout: Duration::from_millis(120),
     });
     assert_eq!(source.info().game, GameId::AcRally);
@@ -404,20 +453,19 @@ fn the_source_tells_this_game_from_the_two_others() {
     for mut other in others(&dir) {
         assert!(matches!(other.connect(), Err(SourceError::NotAvailable(_))));
     }
-    // The name of the stage is waited for a moment…
-    assert!(matches!(
-        source.connect(),
-        Err(SourceError::NotAvailable(_))
-    ));
-    std::thread::sleep(Duration::from_millis(200));
-    // … and pages that did not move since the last look are those of nobody: a game
-    // that was closed leaves them behind for as long as another program keeps them.
-    assert!(matches!(
-        source.connect(),
-        Err(SourceError::NotAvailable(_))
-    ));
-    // They moved: the source goes on without the name.
-    fake.at(1.2).write_dir(&dir).unwrap();
+    // A stage without a name is no stage: the name is waited for, however long — never
+    // a session under no name.
+    for t in [1.1, 1.2, 1.3] {
+        fake.at(t).write_dir(&dir).unwrap();
+        let err = source.connect().unwrap_err();
+        assert!(
+            matches!(&err, SourceError::NotAvailable(why) if why.contains("ne publie pas son nom")),
+            "{err}"
+        );
+        std::thread::sleep(Duration::from_millis(60));
+    }
+    // The static page written: the stage has its name.
+    fake.at(3.05).write_dir(&dir).unwrap();
     source.connect().unwrap();
     let first = source.poll().unwrap().expect("a frame");
     assert_eq!(first.session.game, GameId::AcRally);
@@ -435,7 +483,6 @@ fn the_source_tells_this_game_from_the_two_others() {
     // A blank physics page with that static page: nobody connects on it.
     let mut again = RallySource::with_config(RallySourceConfig {
         dir: Some(dir.clone()),
-        name_wait: Duration::ZERO,
         ..RallySourceConfig::default()
     });
     for t in [3.0, 3.1] {

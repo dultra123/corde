@@ -753,6 +753,97 @@ a.brand {
   background: var(--accent);
 }
 
+/* ------------------------------------------------ the list of sessions */
+.sessions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+.sessions-games {
+  flex-wrap: wrap;
+}
+.sessions-games .seg-btn {
+  height: 26px;
+}
+.sessions-empty-switch {
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+.sessions-tbl .sessions-day th {
+  position: static;
+  padding: 14px 10px 6px;
+  text-transform: none;
+  letter-spacing: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+}
+.sessions-tbl tbody + tbody .sessions-day th {
+  border-top: 1px solid var(--line);
+}
+.sessions-day-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.sessions-day-sum {
+  margin-left: 10px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.sessions-tbl .c-time {
+  width: 1%;
+}
+.sessions-tbl .c-game {
+  width: 1%;
+}
+.sessions-tbl .is-unknown {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+.sessions-sweep {
+  margin-left: auto;
+  font-size: 12px;
+}
+/* Which game a session comes from: a small label, one hue per game. */
+.gametag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--game, var(--text-dim)) 55%, transparent);
+  color: var(--game, var(--text-dim));
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.gametag.is-lmu {
+  --game: #ffb454;
+}
+.gametag.is-rfactor2 {
+  --game: #c792ea;
+}
+.gametag.is-acc {
+  --game: #ff7a6b;
+}
+.gametag.is-ac {
+  --game: #f78c6c;
+}
+.gametag.is-ac_evo {
+  --game: #6cb6ff;
+}
+.gametag.is-ac_rally {
+  --game: #7fd88f;
+}
+.gametag.is-iracing {
+  --game: #5ccfe6;
+}
+.gametag.is-dirt_rally2 {
+  --game: #d4d06a;
+}
+
 .panels {
   display: flex;
   flex-direction: column;
@@ -1062,6 +1153,91 @@ dialog.sheet.is-wide {
   }
   .tbl .is-optional {
     display: none;
+  }
+  /* The list of sessions: a card per session, everything in sight without scrolling sideways. */
+  .sessions-tbl,
+  .sessions-tbl tbody,
+  .sessions-tbl tr,
+  .sessions-tbl td,
+  .sessions-tbl th {
+    display: block;
+  }
+  .sessions-tbl {
+    white-space: normal;
+  }
+  .sessions-tbl thead {
+    display: none;
+  }
+  .sessions-tbl .sessions-day th {
+    padding: 14px 2px 6px;
+  }
+  .sessions-tbl tbody tr.is-link {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto;
+    grid-template-areas:
+      "time game type act"
+      "track track track track"
+      "car car car car"
+      "laps best dur dur";
+    align-items: center;
+    gap: 4px 8px;
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sessions-tbl tbody tr.is-link td {
+    padding: 0;
+    border: 0;
+    width: auto;
+    text-align: left;
+    min-width: 0;
+  }
+  .sessions-tbl .c-time {
+    grid-area: time;
+  }
+  .sessions-tbl .c-game {
+    grid-area: game;
+  }
+  .sessions-tbl .c-type {
+    grid-area: type;
+  }
+  .sessions-tbl .c-act {
+    grid-area: act;
+    justify-self: end;
+  }
+  .sessions-tbl .c-track {
+    grid-area: track;
+    font-size: 15px;
+  }
+  .sessions-tbl .c-car {
+    grid-area: car;
+    font-size: 12.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sessions-tbl .c-laps {
+    grid-area: laps;
+  }
+  .sessions-tbl .c-best {
+    grid-area: best;
+  }
+  .sessions-tbl .c-dur {
+    grid-area: dur;
+    justify-self: end;
+  }
+  .sessions-tbl .c-laps::before,
+  .sessions-tbl .c-best::before {
+    content: attr(data-label) " ";
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-right: 4px;
+  }
+  .sessions-bar {
+    align-items: flex-start;
+    flex-direction: column;
   }
   .lap-toolbar {
     position: static;

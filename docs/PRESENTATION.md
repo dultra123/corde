@@ -1,6 +1,6 @@
 # Corde — fiche de présentation
 
-> À jour pour la **version 1.15.1** (8 décembre 2026). Cette fiche rassemble, en un seul endroit, ce qu'il
+> À jour pour la **version 1.16.0** (9 décembre 2026). Cette fiche rassemble, en un seul endroit, ce qu'il
 > faut pour présenter Corde (site, page de présentation, annonce) : ce qu'elle fait, où elle tourne, ce qui
 > est nouveau, ce qui arrive, les images et les liens. Elle ne dit que ce qui existe ; le détail et l'état
 > exact de chaque partie sont dans le [README](../README.md) et dans [STATUS.md](STATUS.md).
@@ -27,7 +27,7 @@ Le nom vient du **point de corde** : l'endroit où la trajectoire idéale touche
 
 | | |
 |---|---|
-| Version actuelle | **1.15.1** (8 décembre 2026) |
+| Version actuelle | **1.16.0** (9 décembre 2026) |
 | Prix | Gratuit |
 | Licence | Logiciel libre, GPL-3.0-or-later ; code source public |
 | Jeux | Le Mans Ultimate (complet, vérifié) ; Assetto Corsa Competizione (expérimental, depuis la 1.7.0) ; Assetto Corsa (expérimental, depuis la 1.8.0) ; iRacing (expérimental, depuis la 1.9.0) ; Assetto Corsa EVO (expérimental, depuis la 1.11.0) ; Assetto Corsa Rally (expérimental, depuis la 1.12.0) ; rFactor 2 (expérimental, depuis la 1.13.0) ; DiRT Rally 2.0 (expérimental, depuis la 1.15.0). Détection automatique. Détail : [JEUX.md](JEUX.md) |
@@ -200,7 +200,12 @@ Chaque session est enregistrée automatiquement, avec les temps officiels du jeu
 compare deux : écart de temps le long du tour, vitesse, gaz, frein, volant, rapport, régime, accélérations.
 Export CSV.
 
-Images : `session.png`, `tour-comparaison.png`.
+Depuis la 1.16.0, la liste des sessions est faite pour plusieurs jeux : rangée par jour, une étiquette par
+jeu et un bouton par jeu pour n'en voir qu'un, les sessions sans tour mises de côté (et supprimables d'un
+seul geste), une carte par session sur le téléphone.
+
+Images : `sessions-liste.png` (la liste, par jour et par jeu), `sessions-liste-telephone.png` (la même sur
+un téléphone), `session.png`, `tour-comparaison.png`.
 
 ### 5. L'ingénieur de course
 
@@ -301,6 +306,10 @@ redémarrer. Chaque version est signée et vérifiée avant l'installation ; rie
 
 ## Nouveautés
 
+- **1.16.0 (9 décembre 2026)** — plus clair avec plusieurs jeux : la liste des sessions est rangée par
+  jour et par jeu, les sessions sans tour sont mises de côté, le nom du jeu détecté s'affiche en haut ;
+  sur le téléphone, une carte par session. Première étape d'une étude d'ergonomie
+  ([ERGONOMIE.md](ERGONOMIE.md)).
 - **1.15.1 (8 décembre 2026)** — Courses : un lien pour s'inscrire sur le site officiel (possible depuis
   la mise à jour 1.5 du jeu) ; Corde suit désormais la consigne que chaque site donne aux programmes avant
   de lire sa page ; mises à jour de sécurité de bibliothèques.

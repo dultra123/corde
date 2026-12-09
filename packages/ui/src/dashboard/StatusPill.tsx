@@ -1,5 +1,6 @@
 import { useT } from "../i18n";
 import { fmtNum } from "../lib/format";
+import { gameName, gameShort } from "../lib/games";
 import { useApp } from "../mobile/app-state";
 import { APP_BUILD } from "../mobile/env";
 import { useHub } from "../store/hub";
@@ -30,6 +31,9 @@ export function StatusPill({ onClick }: { onClick: () => void }) {
   const phase = useConnectionPhase();
   const rxHz = useTelemetry((s) => s.rxHz);
   const attempt = useTelemetry((s) => s.reconnectAttempt);
+  // Eight games can be « the game detected »: say which one.
+  const game = useTelemetry((s) => s.status?.game ?? null);
+  const playing = phase === "live" && game ? gameName(game) : "";
   // The home server never has a game: « connected » is all there is to say.
   const onHub = useHub((s) => s.role === "hub");
   const label = onHub && phase === "waiting-game" ? "status.hub" : LABEL[phase];
@@ -59,10 +63,17 @@ export function StatusPill({ onClick }: { onClick: () => void }) {
       title={t("topbar.settings")}
     >
       <span className="status-dot" />
-      <span className="status-text">
-        {t(label)}
-        {phase === "offline" && attempt > 0 ? ` (${attempt})` : ""}
-      </span>
+      {playing ? (
+        <span className="status-text" title={t(label)}>
+          <span className="status-game-long">{playing}</span>
+          <span className="status-game-short">{(game && gameShort(game)) || playing}</span>
+        </span>
+      ) : (
+        <span className="status-text">
+          {t(label)}
+          {phase === "offline" && attempt > 0 ? ` (${attempt})` : ""}
+        </span>
+      )}
       {showHz && (
         <span className="status-hz num">
           {fmtNum(rxHz, 0)} {t("topbar.hz")}

@@ -8,6 +8,27 @@ crée la release `v<version>` et copie la section `## [<version>]` dans ses note
 Écrire pour le pilote : ce qui change pour lui, en quelques lignes, sans jargon. Le détail technique reste
 dans `docs/STATUS.md` et l'historique git.
 
+## [1.16.0] — 2026-12-09
+
+**Plus clair avec plusieurs jeux.** Première étape d'une étude d'ergonomie
+([le document](https://github.com/dultra123/corde/blob/main/docs/ERGONOMIE.md)).
+
+- **Sessions** : la liste est rangée **par jour**, chaque ligne porte l'étiquette de son **jeu**, et une
+  rangée de boutons (« Tous · LMU · AC EVO · AC Rally… ») ne garde qu'un jeu en un clic.
+- **Les sessions sans tour sont mises de côté** (jeu ouvert puis fermé, sortie des stands sans boucler un
+  tour). La case **Afficher aussi les sessions sans tour** les ramène. En bas de page, **Supprimer les
+  sessions sans tour…** fait le ménage d'un seul geste, après confirmation ; aucune session qui a un tour
+  n'est touchée.
+- Moins de colonnes : heure, jeu, circuit, type, voiture, tours, meilleur tour, durée.
+- **Sur le téléphone**, une carte par session : plus besoin de faire défiler de côté.
+- **Le nom du jeu** remplace « Jeu détecté » en haut de l'écran et sur l'accueil.
+- Accueil : **Ta dernière session** est la dernière session roulée, plus un jeu simplement ouvert.
+- **Assetto Corsa Rally** : Corde n'enregistre plus une session vide, sans nom, après chaque spéciale.
+- **Courses** : toucher un horaire pose un **rappel** (on disait « inscrit »). S'inscrire pour de bon se
+  fait sur le site du jeu, par le lien **S'inscrire sur RaceControl.gg**.
+- Les photos du calendrier ne sont pas revenues : elles venaient de l'ancienne page de RaceControl, que
+  Corde ne lit plus. La suite est décrite dans l'étude.
+
 ## [1.15.1] — 2026-12-08
 
 **Courses : Corde suit la consigne des sites, et renvoie vers le site officiel pour s'inscrire.**

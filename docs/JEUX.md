@@ -240,8 +240,11 @@ joindre à un signalement sur [GitHub](https://github.com/dultra123/corde/issues
   minute coupe donc la session en deux.
 - **Si Corde est lancée au milieu d'un passage**, ce passage n'est pas chronométré (elle n'a pas vu le
   départ) : le suivant l'est.
-- **À confirmer en jeu** : le départ et l'arrivée (un passage par passage, avec le bon temps), ce que le jeu
-  publie dans ses menus, le sens de ce qui est latéral (carte en miroir ?).
+- **Vu en jeu (début décembre 2026)** : les passages sont bien comptés comme des tours, avec le temps du
+  jeu. Corrigé en 1.16.0 : Corde enregistrait une session vide, sans nom, chaque fois qu'on quittait une
+  spéciale (le jeu efface le nom de l'épreuve quelques secondes avant de s'arrêter).
+- **À confirmer en jeu** : ce que le jeu publie dans ses menus, le sens de ce qui est latéral (carte en
+  miroir ?).
 
 ### Aider à vérifier Assetto Corsa Rally
 

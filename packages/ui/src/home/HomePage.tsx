@@ -3,7 +3,7 @@ import { IconEngineer } from "../dashboard/icons";
 import { type TranslationKey, useT } from "../i18n";
 import { isDesktop, isLocalPage, restartApp } from "../lib/desktop";
 import { fmtBytes, fmtDuration, fmtLapTime, fmtRelativeDay } from "../lib/format";
-import { gameName, isExperimentalGame } from "../lib/games";
+import { gameName, gameShort, isExperimentalGame } from "../lib/games";
 import { lapNo } from "../lib/laps";
 import { hasUpdate } from "../lib/updates";
 import { appSlots, useAppServerOnline } from "../mobile/slots";
@@ -14,6 +14,7 @@ import { ApiError, fetchSession, fetchSessions, fetchStorage } from "../net/sess
 import { fetchNetwork, saveSettings } from "../net/system-api";
 import { classLabel } from "../profile/lib";
 import { LapTimesChart } from "../sessions/LapTimesChart";
+import { lastMeaningful } from "../sessions/lib/list";
 import { lapStats, sessionDurationS } from "../sessions/lib/stats";
 import {
   errorMessage,
@@ -312,7 +313,10 @@ function StatusCard({ onSettings }: { onSettings: () => void }) {
             return (
               <li key={key} className={`chain-step is-${lamp}`}>
                 <i className="chain-light" aria-hidden="true" />
-                <span>{t(`home.lamp.${key}`)}</span>
+                <span>
+                  {/* Which game, once one is seen: eight of them can light this lamp. */}
+                  {(key === "game" && lamp === "on" && gameName(game)) || t(`home.lamp.${key}`)}
+                </span>
                 <span className="sr-only"> : {t(`home.lamp.${lamp}`)}</span>
               </li>
             );
@@ -421,8 +425,10 @@ function LastSessionCard({ minute }: { minute: number }) {
   const revision = useRecording((s) => s.revision);
   const recId = useRecording((s) => s.status?.session_id ?? null);
   const recLaps = useRecording((s) => s.status?.laps ?? 0);
-  const list = useAsync((signal) => fetchSessions({ limit: 1 }, signal), [revision, recId]);
-  const row = list.data?.[0] ?? null;
+  // The last session that was driven: a game opened and closed, a pit exit without a lap are
+  // recordings too, and with several games they are most of the list.
+  const list = useAsync((signal) => fetchSessions({ limit: 40 }, signal), [revision, recId]);
+  const row = useMemo(() => lastMeaningful(list.data ?? [], recId), [list.data, recId]);
   const id = row?.id ?? null;
   const live = id !== null && id === recId;
   const detail = useAsync(
@@ -493,8 +499,13 @@ function LastSessionCard({ minute }: { minute: number }) {
       <div className="home-last-id">
         <div className="home-last-what">
           <p className="home-last-track">
-            {row.track_name}
+            {row.track_name.trim() || t("sessions.unknownTrack")}
             <SessionTypeTag type={row.session_type} />
+            {gameShort(row.game) && (
+              <span className={`gametag is-${row.game}`} title={gameName(row.game)}>
+                {gameShort(row.game)}
+              </span>
+            )}
             {live && <span className="livetag">{t("sessions.inProgress")}</span>}
           </p>
           <p className="home-last-car dim">

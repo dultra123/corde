@@ -13,8 +13,11 @@
 //!   as another program keeps them open: `connect` only takes pages whose physics counter
 //!   moved since it last looked.
 //! * The game writes its static page — the name of the stage — a moment after the stage
-//!   loaded. `connect` waits for it up to [`RallySourceConfig::name_wait`], so that the
-//!   session is not recorded under no name; past that, it goes on without.
+//!   loaded, and empties it when the stage is left, a few seconds before its pages stop
+//!   moving. `connect` waits for the name: a stage without one is no stage. While connected,
+//!   an emptied static page changes nothing — the names read before are kept —, so that
+//!   leaving a stage does not start a session under no name (seen at the owner's: one
+//!   empty « unknown » session after each stage, 1.12.0 to 1.15.1).
 //! * `poll` copies the pages; a new frame is made when one of the two step counters moved,
 //!   at most [`NATIVE_RATE_HZ`] times a second.
 //! * The game left (the pages are gone, or nothing moved for
@@ -23,6 +26,7 @@
 //!   are closed.
 
 use super::convert::{is_blank, is_rally, RallyConverter};
+use crate::layout::Static;
 use crate::reader::{open_default_reader, PageReader};
 use corde_core::{SourceError, SourceInfo, TelemetrySource};
 use corde_protocol::{GameId, TelemetryFrame};
@@ -43,9 +47,6 @@ pub struct RallySourceConfig {
     /// How long nothing may move before the game is taken for gone. Default 5 s (the
     /// counter of the physics page keeps running through a pause).
     pub stall_timeout: Duration,
-    /// How long the name of the stage is waited for before connecting without it.
-    /// Default 10 s.
-    pub name_wait: Duration,
     /// How long the game may go without simulating the car (its physics page blank: a
     /// pause, the stop zone after the finish, a replay, the menus) before the stage is
     /// taken for left. Default 60 s: a stage restarted meanwhile stays the same session,
@@ -58,7 +59,6 @@ impl Default for RallySourceConfig {
         Self {
             dir: None,
             stall_timeout: Duration::from_secs(5),
-            name_wait: Duration::from_secs(10),
             idle_timeout: Duration::from_secs(60),
         }
     }
@@ -72,8 +72,8 @@ pub struct RallySource {
     last_ids: Option<(i32, i32)>,
     last_change: Instant,
     last_frame: Option<Instant>,
-    /// When a stage without a name was first seen.
-    unnamed_since: Option<Instant>,
+    /// The static page of the stage being driven, as last read with its name.
+    named: Option<Static>,
     /// Since when the game has not been simulating the car.
     blank_since: Option<Instant>,
     /// The counter of the physics page when it was last looked at, connected or not.
@@ -95,7 +95,7 @@ impl RallySource {
             last_ids: None,
             last_change: now,
             last_frame: None,
-            unnamed_since: None,
+            named: None,
             blank_since: None,
             looked: None,
         }
@@ -104,6 +104,7 @@ impl RallySource {
     fn lost(&mut self, why: impl Into<String>) -> SourceError {
         self.reader = None;
         self.blank_since = None;
+        self.named = None;
         SourceError::NotAvailable(why.into())
     }
 }
@@ -130,7 +131,6 @@ impl TelemetrySource for RallySource {
         let pages = match reader.read() {
             Ok(pages) => pages,
             Err(e) => {
-                self.unnamed_since = None;
                 return Err(e);
             }
         };
@@ -144,7 +144,6 @@ impl TelemetrySource for RallySource {
                 )))
             }
             None => {
-                self.unnamed_since = None;
                 return Err(SourceError::NotAvailable(format!(
                     "{LABEL} : pas d'épreuve en cours (la voiture n'est pas simulée : \
                      menus, pause, replay ou zone d'arrêt)"
@@ -158,14 +157,12 @@ impl TelemetrySource for RallySource {
         }
         let track = pages.statics.track;
         if crate::layout::text(&track).is_empty() {
-            let since = *self.unnamed_since.get_or_insert_with(Instant::now);
-            if since.elapsed() < self.cfg.name_wait {
-                return Err(SourceError::NotAvailable(format!(
-                    "{LABEL} : le nom de l'épreuve n'est pas encore publié"
-                )));
-            }
+            return Err(SourceError::NotAvailable(format!(
+                "{LABEL} : pas d'épreuve en cours (le jeu ne publie pas son nom : chargement, \
+                 menus, ou épreuve quittée)"
+            )));
         }
-        self.unnamed_since = None;
+        self.named = Some(pages.statics);
         tracing::info!("{LABEL} : {}", reader.describe());
         self.reader = Some(reader);
         self.conv = RallyConverter::new();
@@ -180,7 +177,7 @@ impl TelemetrySource for RallySource {
         let Some(reader) = self.reader.as_mut() else {
             return Err(SourceError::NotAvailable("non connecté".into()));
         };
-        let pages = match reader.read() {
+        let mut pages = match reader.read() {
             Ok(p) => p,
             Err(SourceError::NotAvailable(why)) => return Err(self.lost(why)),
             Err(e) => return Err(e),
@@ -188,6 +185,16 @@ impl TelemetrySource for RallySource {
         self.looked = Some(pages.physics.packet_id);
         if is_rally(&pages.physics) == Some(false) {
             return Err(self.lost("un autre jeu a pris la place"));
+        }
+        // The game empties its static page when the stage is left: the stage keeps the
+        // names it had until the pages stop moving.
+        let track = pages.statics.track;
+        if crate::layout::text(&track).is_empty() {
+            if let Some(named) = self.named {
+                pages.statics = named;
+            }
+        } else {
+            self.named = Some(pages.statics);
         }
         let now = Instant::now();
         if is_blank(&pages.physics) {

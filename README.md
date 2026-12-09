@@ -442,6 +442,7 @@ corde/
 - [docs/IOS.md](docs/IOS.md) — l'application iPhone : ce qu'elle fait, comment sortent les versions (CI, TestFlight), ce qu'il faut faire côté Apple
 - [docs/VOLANT-MOZA.md](docs/VOLANT-MOZA.md) — mettre un tableau de bord de Corde sur l'écran d'un volant MOZA KS Pro ou CS Pro (expérimental)
 - [docs/ANDROID.md](docs/ANDROID.md) — l'application Android : l'installer (APK), ses autorisations, quoi essayer, la clé de signature et la CI
+- [docs/ERGONOMIE.md](docs/ERGONOMIE.md) — étude d'ergonomie : ce qui gêne, ce qui est corrigé, ce qui vient ensuite
 - [docs/STATUS.md](docs/STATUS.md) — état détaillé du projet, tenu à jour à chaque étape
 - [CHANGELOG.md](CHANGELOG.md) — nouveautés de chaque version (affichées par l'application avant une mise à jour)
 - [docs/ENGINEER.md](docs/ENGINEER.md) — comment l'ingénieur analyse une session et ajuste un réglage

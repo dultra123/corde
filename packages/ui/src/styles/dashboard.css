@@ -200,6 +200,18 @@
   background: var(--text-faint);
   flex: none;
 }
+/* The game that is detected: its full name where there is room, its short one on a phone. */
+.status-game-short {
+  display: none;
+}
+@media (max-width: 699px) {
+  .status-game-long {
+    display: none;
+  }
+  .status-game-short {
+    display: inline;
+  }
+}
 .status-hz {
   color: var(--text-faint);
   padding-left: 7px;
