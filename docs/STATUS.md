@@ -259,7 +259,21 @@
       page, **ne pas l'appeler** (règle du projet, et demande du studio) : garder lmu.tools et le
       lien. Vérifier aussi que le lecteur de lmu.tools tient toujours (sa page de référence dans
       les essais s'appelle `lmutools-assumed.html` : jamais confrontée à la vraie page ici).
-    - **(b) toujours en attente** : il n'a pas écrit « c'est fait ».
+    - **(b) vu en partie le 9 déc.** (il écrit « c'est bon la mise à jour est sortie » ; PC relié ;
+      journal, copie de l'API locale et fiche Steam du jeu lus par le pont) : le jeu a été mis à jour
+      le 9 déc. à 19 h 20 (build Steam 27233001) et lancé à 19 h 27 avec **Corde encore en 1.14.1**.
+      La mémoire partagée `LMU_Data` est trouvée, **même taille qu'avant** (324 824 octets, treize
+      ouvertures depuis le 12 nov.) ; le jeu est détecté ; l'API locale répond (184 chemins) et
+      **les 14 adresses que Corde lit y sont toujours, en `GET`**. **Pas vu en piste** : il est
+      resté dans les menus (« TestDay, 0 voitures ») moins de deux minutes, aucune session
+      enregistrée. Reste donc à voir une session roulée (chronos, pneus, classement).
+      La page Courses n'a pas été ouverte depuis le 3 déc. : rien de neuf sur RaceControl de ce
+      côté. Aucun dossier `diagnostics/dirt-rally-2` : DiRT pas encore essayé.
+    - **Règle tenue le 9 déc.** : le nouveau RaceControl refuse la lecture automatique depuis cette
+      session ; je ne le contourne pas avec le navigateur du propriétaire. Ce qui renseigne
+      légitimement : le journal de Corde 1.15.1 chez lui (ce que le `robots.txt` du site dit à
+      Corde, puis la copie de la page si elle est lue), et ce que lui-même voit en ouvrant le
+      site (l'adresse d'une page de course).
     - **Publication de la 1.15.1** : release `v1.15.1` le 8 déc. à 18:12 UTC (8 fichiers), images
       `1.15.1` et `latest` ; tous les jobs verts, **y compris le contrôle des dépendances** (plus
       aucun avis ouvert) ; Android vert, iOS en cours à l'heure de cette note. 575 essais Rust,
