@@ -246,6 +246,10 @@
       dans `docs/ERGONOMIE.md` : (1) lire chez lui ce que Corde ≥ 1.15.1 reçoit du nouveau site ;
       (2) sinon dessiner le tracé du circuit d'après ses propres tours (`fetchLapSamples`, canaux
       de position, mise en cache par circuit).
+    - **Publication de la 1.16.0** : release `v1.16.0` le 9 déc. au soir, CI n° 48402104268, tous
+      les jobs verts (576 essais Rust, 678 essais de l'interface). Étude, fiche de présentation et
+      guide des jeux synchronisés dans le projet claude.ai. **Pas encore vu chez lui** : sa vraie
+      liste dans la nouvelle page, et le correctif d'Assetto Corsa Rally en jeu.
     - **Reste de l'étude, dans l'ordre** : images ; regrouper les relances et unifier les noms de
       circuits ; onglets du téléphone avec libellés ; vocabulaire ; accueil par jeu ; réglages.
     **Suivi du 8 décembre au soir (vérification programmée, propriétaire absent, PC non relié) →
