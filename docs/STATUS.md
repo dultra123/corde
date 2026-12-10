@@ -250,6 +250,14 @@
       les jobs verts (576 essais Rust, 678 essais de l'interface). Étude, fiche de présentation et
       guide des jeux synchronisés dans le projet claude.ai. **Pas encore vu chez lui** : sa vraie
       liste dans la nouvelle page, et le correctif d'Assetto Corsa Rally en jeu.
+    - **Application iPhone : 1.15.1 et 1.16.0 n'étaient pas parties sur TestFlight** (signalé par le
+      propriétaire le 10 déc. : « je ne peux pas télécharger la mise à jour »). Deux pannes
+      extérieures, avant toute signature : 1.15.1, l'API d'Apple a répondu 500 au premier appel
+      (`GET /v1/bundleIds`) ; 1.16.0, aucune machine macOS de GitHub n'a pris le job (annulé après
+      15 min d'attente). Relance unique des jobs en échec de l'exécution iOS de la 1.16.0 le 10 déc.
+      à 05 h 40 : **Corde 1.16.0 (50) envoyée, « Upload succeeded »**. La 1.15.1 n'est pas renvoyée
+      (la 1.16.0 la contient). **Leçon : une version n'est « publiée » qu'une fois l'exécution iOS
+      relue jusqu'au bout** — les 8 et 9 déc. je m'étais arrêté à la CI principale.
     - **Reste de l'étude, dans l'ordre** : images ; regrouper les relances et unifier les noms de
       circuits ; onglets du téléphone avec libellés ; vocabulaire ; accueil par jeu ; réglages.
     **Suivi du 8 décembre au soir (vérification programmée, propriétaire absent, PC non relié) →
