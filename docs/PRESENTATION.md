@@ -236,6 +236,10 @@ s'inscrit jamais à ta place. Le planning est désactivé par défaut ; une fois
 publiques (racecontrol.gg et lmu.tools), sans compte, et seulement si ces sites l'acceptent (elle suit
 leur fichier `robots.txt`). Planning non officiel.
 
+Depuis la mise à jour 1.5 du jeu (décembre 2026), RaceControl a un nouveau site que Corde ne sait pas
+encore lire : le planning affiché vient de lmu.tools, sans les photos des courses (chaque course garde un
+bandeau au nom de son circuit).
+
 Nouveau en 1.6.0 : **« Mes courses » te suivent d'un appareil à l'autre.** Le PC, le serveur Corde et
 l'application du téléphone s'échangent les courses choisies et retirées : choisie sur le PC, elle est dans
 l'application du téléphone à sa prochaine ouverture, à la maison comme en 5G (par le serveur Corde et le

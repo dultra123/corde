@@ -294,6 +294,9 @@
       avancé), qui devient l'affichage courant maintenant que RaceControl ne donne plus les
       niveaux. **À lire chez lui dès que le PC est relié** : `logs\corde-desktop.log` et
       `diagnostics\races\`.
+    - **Publication de la 1.16.1 (`95d661f`), relue jusqu'au bout le 15 déc.** : CI principale
+      verte, release `v1.16.1` (installeur Windows, archives et images du serveur, `latest.json`) ;
+      Android vert ; iOS vert — « Corde 1.16.1 (51) pour TestFlight », « Upload succeeded ».
     **Suivi du 8 décembre au soir (vérification programmée, propriétaire absent, PC non relié) →
     version 1.15.1.**
     - **Faits** : la 1.5 du jeu est sortie (notes officielles : « All new RaceControl.gg website
