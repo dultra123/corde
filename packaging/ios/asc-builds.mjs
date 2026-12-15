@@ -204,7 +204,7 @@ async function main() {
     )) ?? [];
   for (const row of rows) {
     row.usage = await attempt(`usage du build ${row.build}`, notes, async () =>
-      usageFrom(await api.request("GET", `/v1/builds/${row.id}/metrics/betaBuildUsages?limit=200`)),
+      usageFrom(await api.request("GET", `/v1/builds/${row.id}/metrics/betaBuildUsages`)),
     );
   }
 
