@@ -1005,6 +1005,8 @@ export const en: Record<TranslationKey, string> = {
   "races.levels.all": "All",
   "races.empty.daily": "No race of this level right now.",
   "races.empty.cat": "No race announced in this category yet.",
+  "races.empty.over":
+    "This category's races are over for now ({n}). The next starts will show as soon as the site publishes them.",
   "races.start.add": "Remind me of this start (Corde warns you before the race)",
   "races.start.remove": "Remove this start from my races",
   "races.start.less": "Less",
@@ -1079,6 +1081,10 @@ export const en: Record<TranslationKey, string> = {
   "races.unreadable.title": "The {site} page could not be read",
   "races.unreadable.body":
     'No race was recognised in it: the site may have changed. A copy is kept in {file} (data folder) to adapt Corde, which now reads this page again only every 6 hours (or when you tap "Refresh").',
+  "races.unreadable.partial":
+    'The races are there, but Corde could not make out their times: the site has probably changed its layout. A copy is kept in {file} (data folder) to adapt Corde, which now reads this page again only every 6 hours (or when you tap "Refresh").',
+  "races.unreadable.rc":
+    'RaceControl has had a new site since the game\'s 1.5 update, and Corde cannot read it yet: the schedule shown comes from lmu.tools, without the race pictures. A copy of the page is kept in {file} (data folder) to adapt Corde, which now reads it again only every 6 hours (or when you tap "Refresh").',
   "races.refused.title": "{site} asks programs not to read its page",
   "races.refused.body":
     "Corde follows that request (the site's robots.txt file): it does not read this page. The schedule shown comes from the other source.",
@@ -1303,6 +1309,10 @@ export const en: Record<TranslationKey, string> = {
   // iPhone application (apps/mobile)
   "races.unreadable.bodyPhone":
     'No race was recognised in it: the site may have changed. Open the site to check, and report it on the project page. Corde now reads this page again only every 6 hours (or when you tap "Refresh").',
+  "races.unreadable.partialPhone":
+    'The races are there, but Corde could not make out their times: the site has probably changed its layout. Open the site to see them, and report it on the project page. Corde now reads this page again only every 6 hours (or when you tap "Refresh").',
+  "races.unreadable.rcPhone":
+    'RaceControl has had a new site since the game\'s 1.5 update, and Corde cannot read it yet: the schedule shown comes from lmu.tools, without the race pictures. Corde now reads this page again only every 6 hours (or when you tap "Refresh").',
   "races.reminders.hintPhone":
     "An iPhone notification for every reminder, even with the app closed or the phone locked.",
   "races.off.bodyPhone":

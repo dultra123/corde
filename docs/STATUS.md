@@ -260,6 +260,40 @@
       relue jusqu'au bout** — les 8 et 9 déc. je m'étais arrêté à la CI principale.
     - **Reste de l'étude, dans l'ordre** : images ; regrouper les relances et unifier les noms de
       circuits ; onglets du téléphone avec libellés ; vocabulaire ; accueil par jeu ; réglages.
+
+    **Demande du 15 décembre** (propriétaire) : « regarde pour régler courses en ligne ». PC non
+    relié (deux essais) : rien n'a pu être lu chez lui, ni ce qu'il voit, ni ce que Corde reçoit.
+    - **Ce qui a été lu d'ici** : la page `lmu.tools/schedule` du 15 déc. à 05 h 12 UTC, **en texte
+      seulement** (l'outil de lecture ne rend pas le HTML ; le shell de la session n'a pas accès au
+      site). Titres « Special Events », « Online Races », « Weekly Races » (4 cartes), « Daily
+      Races » (10 cartes). Une carte : nom, circuit, classes collées (« HYPLMP2GT3 »), Practice /
+      Qualifying / Race en minutes, « Split 45 · SR 1.5x / DR 2.0x · open setup · realistic
+      damage », « Tue 05:50 in 38m », « then Tue 06:50 · Tue 07:50 », lien « Fuel calculator → ».
+      Hebdo ce mardi matin : **« Ran every 180 min », aucun horaire** (semaine finie). Événement
+      spécial : « 6 hrs », « Next up », circuit, dates, classes, liens `stint-planner` et
+      `poll/new?title=…&from=…&to=…`. Heures en UTC.
+    - **Défaut trouvé dans le lecteur (1.16.0)**, sans pouvoir dire s'il se produit chez lui : les
+      horaires n'étaient reconnus que si le jour et l'heure tenaient dans un même élément. Si le
+      site met le jour, l'heure et le décompte dans trois éléments, **aucune course en ligne n'est
+      lue et rien ne le dit** (les événements spéciaux, lus par leur lien, suffisaient à déclarer la
+      page « lue »). Tant que l'ancienne page de RaceControl donnait les quotidiennes, cela ne se
+      voyait pas. Les balises exactes du site restent **inconnues**.
+    - **1.16.1** : horaires cherchés dans le texte entier de la carte, quelles que soient les
+      coupures ; classes reconnues collées ; lignes sans lettre ni chiffre ignorées (une flèche
+      seule ne devient plus le nom de la carte suivante) ; un titre ferme la carte qui le précède ;
+      « 5 min » n'est plus pris pour un décompte. Cartes « Ran every… » gardées sans départ et
+      comptées (`over`) : la catégorie dit « terminées pour l'instant ». Cartes vues mais horaires
+      non compris comptées (`missed`) : si aucune course en ligne n'a de départ, la source est
+      déclarée illisible (encadré, copie `diagnostics/races/lmutools.html`, relecture toutes les
+      6 h) **tout en gardant ce qui a été lu**. Encadré propre à RaceControl (nouveau site depuis
+      la 1.5). Le sous-titre ne cite plus une page illisible. Essais : la même page reconstruite
+      dans quatre balisages (`fixtures/lmutools-page.ts`), 27 essais de plus.
+    - **Non vérifié** : le balisage réel de lmu.tools ; ce que répond le nouveau RaceControl à
+      Corde (refus par robots.txt ou page non reconnue) ; la correspondance « multiplicateur SR →
+      niveau » des quotidiennes de lmu.tools (≤ 1,05 débutant, ≤ 1,45 intermédiaire, au-delà
+      avancé), qui devient l'affichage courant maintenant que RaceControl ne donne plus les
+      niveaux. **À lire chez lui dès que le PC est relié** : `logs\corde-desktop.log` et
+      `diagnostics\races\`.
     **Suivi du 8 décembre au soir (vérification programmée, propriétaire absent, PC non relié) →
     version 1.15.1.**
     - **Faits** : la 1.5 du jeu est sortie (notes officielles : « All new RaceControl.gg website

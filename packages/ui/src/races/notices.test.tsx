@@ -33,6 +33,7 @@ const source = (over: Partial<SourceView>): SourceView => ({
   fetchedAt: 1,
   error: null,
   unreadable: false,
+  partial: false,
   count: 3,
   ...over,
 });
@@ -69,6 +70,41 @@ describe("a source", () => {
     const { div, unmount } = render(<SourceNotice s={source({ unreadable: true, count: 0 })} />);
     expect(div.textContent).toContain("La page de racecontrol.gg n'a pas pu être lue");
     expect(div.textContent).toContain("toutes les 6 heures");
+    unmount();
+  });
+
+  it("says why the RaceControl page is not read any more, and where the schedule comes from", () => {
+    const { div, unmount } = render(<SourceNotice s={source({ unreadable: true, count: 0 })} />);
+    expect(div.textContent).toContain("RaceControl a un nouveau site depuis la mise à jour 1.5");
+    expect(div.textContent).toContain("le planning affiché vient de lmu.tools, sans les images");
+    expect(div.textContent).toContain("diagnostics/races/racecontrol.html");
+    unmount();
+  });
+
+  it("says so when the races of a page are there but not their times", () => {
+    const lt = source({
+      id: "lmutools",
+      url: "https://lmu.tools/schedule",
+      unreadable: true,
+      partial: true,
+      count: 3,
+    });
+    const { div, unmount } = render(<SourceNotice s={lt} />);
+    expect(div.textContent).toContain("La page de lmu.tools n'a pas pu être lue");
+    expect(div.textContent).toContain("Corde n'a pas compris leurs horaires");
+    expect(div.textContent).toContain("diagnostics/races/lmutools.html");
+    unmount();
+  });
+
+  it("keeps the plain explanation for a page where nothing was recognised", () => {
+    const lt = source({
+      id: "lmutools",
+      url: "https://lmu.tools/schedule",
+      unreadable: true,
+      count: 0,
+    });
+    const { div, unmount } = render(<SourceNotice s={lt} />);
+    expect(div.textContent).toContain("Aucune course n'y a été reconnue");
     unmount();
   });
 });

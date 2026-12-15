@@ -158,8 +158,13 @@ export interface SourceView {
   state: "disabled" | "ok" | "error" | "refused";
   fetchedAt: number | null;
   error: string | null;
-  /** A page was read but no race could be recognised in it. */
+  /**
+   * A page was read but no race could be recognised in it — or, for lmu.tools, its race cards are
+   * there and not one of their start times could be understood (see `partial`).
+   */
   unreadable: boolean;
+  /** Some race cards of the page were not understood; what was read is shown all the same. */
+  partial: boolean;
   /** Races read from it. */
   count: number;
 }
@@ -185,6 +190,7 @@ export function buildSchedule(data: RaceSources): ScheduleView {
       fetchedAt: s.fetched_at_ms,
       error: s.error,
       unreadable: false,
+      partial: false,
       count: 0,
     };
     if (s.html && s.fetched_at_ms) {
@@ -194,7 +200,12 @@ export function buildSchedule(data: RaceSources): ScheduleView {
           view.count = rc.races.length;
         } else {
           lt = parseLmuTools(s.html, s.fetched_at_ms);
-          view.count = lt.weekly.length + lt.daily.length + lt.champ.length + lt.special.length;
+          const online = lt.weekly.concat(lt.daily, lt.champ);
+          view.count = online.length + lt.special.length;
+          view.partial = lt.missed > 0;
+          // Cards without one readable start: a list left empty in silence would read as « no
+          // race today ». The page says it could not read the site, and a copy is kept.
+          view.unreadable = view.partial && !online.some((r) => r.starts.length);
         }
       } catch {
         // RaceParseError, or anything a changed page may throw: the page is unreadable.

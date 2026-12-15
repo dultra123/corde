@@ -269,12 +269,15 @@ function CatSection({
   settings,
   now,
   actions,
+  over = 0,
 }: {
   cat: Cat;
   races: Race[];
   settings: RaceSettings;
   now: number;
   actions: PickActions;
+  /** Races of this category the site still lists although they have no start left. */
+  over?: number;
 }) {
   const { t, nOf } = useT();
   const [level, setLevel] = useState<Level | "all">("all");
@@ -326,7 +329,9 @@ function CatSection({
       )}
       {list.length === 0 ? (
         <p className="races-empty dim">
-          {t(cat === "daily" ? "races.empty.daily" : "races.empty.cat")}
+          {races.length === 0 && over > 0
+            ? t("races.empty.over", { n: nOf(over, "word.race", "word.races") })
+            : t(cat === "daily" ? "races.empty.daily" : "races.empty.cat")}
         </p>
       ) : (
         <div className="races-grid">
@@ -345,6 +350,15 @@ function CatSection({
  */
 export const REGISTER_URL = "https://www.racecontrol.gg/";
 
+/**
+ * Which explanation an unreadable page gets: its race cards are there but not their times
+ * (`partial`), the site is the RaceControl rebuilt with the game's 1.5 update (`rc`), or nothing
+ * at all was recognised (`body`).
+ */
+function unreadableKind(s: SourceView): "partial" | "rc" | "body" {
+  return s.partial ? "partial" : s.id === "racecontrol" ? "rc" : "body";
+}
+
 export function SourceNotice({ s }: { s: SourceView }) {
   const { t } = useT();
   const site = SITE[s.id] ?? s.id;
@@ -353,9 +367,9 @@ export function SourceNotice({ s }: { s: SourceView }) {
       <div className="races-notice is-warn" role="status">
         <p className="races-notice-title">{t("races.unreadable.title", { site })}</p>
         <p>
-          {onPhone()
-            ? t("races.unreadable.bodyPhone")
-            : t("races.unreadable.body", { file: `diagnostics/races/${s.id}.html` })}{" "}
+          {t(`races.unreadable.${unreadableKind(s)}${onPhone() ? "Phone" : ""}`, {
+            file: `diagnostics/races/${s.id}.html`,
+          })}{" "}
           <a className="link" href={s.url} target="_blank" rel="noreferrer noopener">
             {t("races.openSite", { site })}
           </a>
@@ -903,8 +917,9 @@ export function RacesPage() {
   };
 
   const actions: PickActions = { picked, toggle: (r, s) => void toggle(r, s), busy };
+  // A page that was fetched but not understood gave nothing to the schedule: it is not named here.
   const fetched = view?.sources
-    .map((s) => (s.fetchedAt ? `${SITE[s.id]} ${hm(s.fetchedAt)}` : null))
+    .map((s) => (s.fetchedAt && !s.unreadable ? `${SITE[s.id]} ${hm(s.fetchedAt)}` : null))
     .filter(Boolean)
     .join(" · ");
   const byCat = (c: Cat) => races.filter((r) => r.cat === c).sort((a, b) => nextOf(a) - nextOf(b));
@@ -968,6 +983,7 @@ export function RacesPage() {
                 settings={settings}
                 now={now}
                 actions={actions}
+                over={c === "special" ? 0 : (view?.schedule?.over?.[c] ?? 0)}
               />
             ))
           )}

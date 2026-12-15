@@ -8,6 +8,24 @@ crée la release `v<version>` et copie la section `## [<version>]` dans ses note
 Écrire pour le pilote : ce qui change pour lui, en quelques lignes, sans jargon. Le détail technique reste
 dans `docs/STATUS.md` et l'historique git.
 
+## [1.16.1] — 2026-12-15
+
+**Courses en ligne : le planning est de nouveau lu correctement.**
+
+- Depuis la mise à jour 1.5 du jeu, RaceControl a un nouveau site, que Corde ne sait pas encore lire. Le
+  planning vient donc de **lmu.tools** : courses quotidiennes, courses hebdomadaires et événements
+  spéciaux, avec leurs horaires, leurs classes, leurs durées et le type de réglages.
+- **La lecture de lmu.tools est refaite d'après sa page du 15 décembre.** Les horaires sont retrouvés
+  quelle que soit la façon dont le site les écrit. Avant, selon sa mise en page, la liste des courses
+  pouvait rester vide sans un mot.
+- **Hebdo** : quand la semaine est finie, la page le dit (« terminées pour l'instant ») au lieu de montrer
+  une catégorie vide. Les départs reviennent dès que le site publie la semaine suivante.
+- Si un jour Corde ne comprend plus les horaires d'un site, la page l'annonce et garde une copie de ce
+  qu'elle a reçu, au lieu de rester vide.
+- L'encadré sur RaceControl explique la situation, et le haut de la page ne cite plus que le site
+  réellement lu.
+- Toujours pas de photos : lmu.tools n'en donne pas. Chaque course garde son bandeau au nom du circuit.
+
 ## [1.16.0] — 2026-12-09
 
 **Plus clair avec plusieurs jeux.** Première étape d'une étude d'ergonomie

@@ -1,6 +1,6 @@
 # Corde — fiche de présentation
 
-> À jour pour la **version 1.16.0** (9 décembre 2026). Cette fiche rassemble, en un seul endroit, ce qu'il
+> À jour pour la **version 1.16.1** (15 décembre 2026). Cette fiche rassemble, en un seul endroit, ce qu'il
 > faut pour présenter Corde (site, page de présentation, annonce) : ce qu'elle fait, où elle tourne, ce qui
 > est nouveau, ce qui arrive, les images et les liens. Elle ne dit que ce qui existe ; le détail et l'état
 > exact de chaque partie sont dans le [README](../README.md) et dans [STATUS.md](STATUS.md).
@@ -27,7 +27,7 @@ Le nom vient du **point de corde** : l'endroit où la trajectoire idéale touche
 
 | | |
 |---|---|
-| Version actuelle | **1.16.0** (9 décembre 2026) |
+| Version actuelle | **1.16.1** (15 décembre 2026) |
 | Prix | Gratuit |
 | Licence | Logiciel libre, GPL-3.0-or-later ; code source public |
 | Jeux | Le Mans Ultimate (complet, vérifié) ; Assetto Corsa Competizione (expérimental, depuis la 1.7.0) ; Assetto Corsa (expérimental, depuis la 1.8.0) ; iRacing (expérimental, depuis la 1.9.0) ; Assetto Corsa EVO (expérimental, depuis la 1.11.0) ; Assetto Corsa Rally (expérimental, depuis la 1.12.0) ; rFactor 2 (expérimental, depuis la 1.13.0) ; DiRT Rally 2.0 (expérimental, depuis la 1.15.0). Détection automatique. Détail : [JEUX.md](JEUX.md) |
@@ -306,6 +306,10 @@ redémarrer. Chaque version est signée et vérifiée avant l'installation ; rie
 
 ## Nouveautés
 
+- **1.16.1 (15 décembre 2026)** — courses en ligne : le planning de lmu.tools est lu d'après sa page
+  d'aujourd'hui (quotidiennes, hebdomadaires, événements spéciaux), une semaine terminée est annoncée
+  comme telle, et une page dont les horaires ne sont pas compris est signalée au lieu de laisser une
+  liste vide. Le nouveau site de RaceControl n'est pas encore lu.
 - **1.16.0 (9 décembre 2026)** — plus clair avec plusieurs jeux : la liste des sessions est rangée par
   jour et par jeu, les sessions sans tour sont mises de côté, le nom du jeu détecté s'affiche en haut ;
   sur le téléphone, une carte par session. Première étape d'une étude d'ergonomie

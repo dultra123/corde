@@ -69,6 +69,13 @@ export interface RaceControlSchedule {
   races: Race[];
 }
 
+/** Races the page still lists although they have no start left (« Ran every 180 min »). */
+export interface OverCount {
+  weekly: number;
+  daily: number;
+  champ: number;
+}
+
 export interface LmuToolsSchedule {
   fetchedAt: number;
   offset: number;
@@ -76,6 +83,10 @@ export interface LmuToolsSchedule {
   champ: Race[];
   daily: Race[];
   special: Race[];
+  /** Races whose week or day is over: kept, without a start. */
+  over: OverCount;
+  /** Race cards seen in the page whose start times could not be understood. */
+  missed: number;
 }
 
 export interface Schedule {
@@ -83,6 +94,8 @@ export interface Schedule {
   method: "horodatage" | "auto" | null | undefined;
   offset: number | null | undefined;
   extrasAt: number;
+  /** lmu.tools: races listed without a start left (their week is over). */
+  over?: OverCount;
   races: Race[];
 }
 
@@ -173,11 +186,15 @@ export function trackKey(t: string): string {
     .slice(0, 8);
 }
 
-/** Car classes named in the lines (`HYPERCAR`, `LMP2`, `LMGT3`…), in order of appearance. */
+/**
+ * Car classes named in the lines (`HYPERCAR`, `LMP2`, `LMGT3`…), in order of appearance. A page
+ * may write its tags side by side with nothing between them (« HYPLMP2GT3 »): each name is looked
+ * for on its own.
+ */
 export function classTags(lines: string[] | null | undefined): string[] {
   const out: string[] = [];
   for (const l of lines || []) {
-    const re = /hyp\w*|lmgt3|gt3|lmp2|lmp3|lmgte|gte|lmdh/gi;
+    const re = /hypercar|hyp|lmgt3|gt3|lmp2|lmp3|lmgte|gte|lmdh/gi;
     let m: RegExpExecArray | null = re.exec(l);
     while (m) {
       const n = m[0].toLowerCase();
@@ -511,12 +528,30 @@ interface OnlineEntry {
   srMult: number | null;
   drMult: number | null;
   setup: "fixed" | "open" | null;
+  /** Empty when the page gives no start: see `over`. */
   times: WeekTime[];
+  /** The page says these races are finished (« Ran every 180 min »). */
+  over: boolean;
 }
 
+const FORMAT_LABEL = /^(practice|practise|qualifying|race)$/i;
+
+/** Lines that look like a race card (they name its sessions), read or not. */
+export function looksLikeCard(buf: string[]): boolean {
+  return buf.some((l) => FORMAT_LABEL.test(l));
+}
+
+/**
+ * One race card: name, track, class tags, sessions, settings, then the next starts.
+ *
+ * The times are looked for in the text of the whole card, whatever cuts it into pieces: the page
+ * may write « Tue 05:50 in 38m » in one go or put the day, the hour and the countdown in three
+ * elements. A card without a start is kept when the page says its races are over, and is `null`
+ * otherwise (the caller counts it as not understood).
+ */
 export function parseOnlineEntry(buf: string[]): OnlineEntry | null {
-  const lines = buf.filter((l) => !l.startsWith("§HREF "));
-  const iP = lines.findIndex((l) => /^(practice|practise|qualifying|race)$/i.test(l));
+  const lines = buf.filter((l) => !l.startsWith("§HREF ") && /[\p{L}\p{N}]/u.test(l));
+  const iP = lines.findIndex((l) => FORMAT_LABEL.test(l));
   if (iP < 2) return null;
   const fmt: RaceFormat = {};
   for (let i = iP; i < lines.length - 1; i++) {
@@ -531,8 +566,9 @@ export function parseOnlineEntry(buf: string[]): OnlineEntry | null {
   const sr = rest.match(/SR\s*([\d.]+)\s*x/i);
   const dr = rest.match(/DR\s*([\d.]+)\s*x/i);
   const times: WeekTime[] = [];
+  // « 5 min » is a session length, never a countdown: a unit must end its word.
   const re =
-    /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?\s+(\d{1,2}):(\d{2})(?:[\s·]+in\s+((?:\d+\s*[dhm]\s*)+))?/gi;
+    /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?[\s·,]*(\d{1,2}):(\d{2})(?:[\s·]*in[\s·]+((?:\d+\s*[dhm]\b[\s·]*)+))?/gi;
   let m: RegExpExecArray | null = re.exec(rest);
   while (m) {
     times.push({
@@ -543,8 +579,10 @@ export function parseOnlineEntry(buf: string[]): OnlineEntry | null {
     });
     m = re.exec(rest);
   }
-  if (!times.length) return null;
+  const over = !times.length && lines.slice(iP).some((l) => /^(ran|ended|finished)\b/i.test(l));
+  if (!times.length && !over) return null;
   return {
+    over,
     name: lines[0] as string,
     track: lines[1] as string,
     classes: classTags(lines.slice(2, iP)),
@@ -676,6 +714,7 @@ export function parseLmuTools(html: string, nowMs: number): LmuToolsSchedule {
   } = { special: [], weekly: [], daily: [], champ: [] };
   let sec: Sec | null = null;
   let buf: string[] = [];
+  let missed = 0;
   const flush = () => {
     if (sec && buf.length) {
       if (sec === "special") {
@@ -684,34 +723,38 @@ export function parseLmuTools(html: string, nowMs: number): LmuToolsSchedule {
       } else {
         const e = parseOnlineEntry(buf);
         if (e) sections[sec].push(e);
+        else if (looksLikeCard(buf)) missed++;
       }
     }
     buf = [];
   };
   for (const L of htmlLines(html, "href")) {
+    // An arrow, a dot, a dash alone in its element: decoration, not text.
+    if (!/[\p{L}\p{N}]/u.test(L)) continue;
     const n = norm(L);
     if (/^special events$/.test(n)) {
-      buf = [];
+      // A heading closes the card before it.
+      flush();
       sec = "special";
       continue;
     }
     if (/^weekly( races?)?$/.test(n)) {
-      buf = [];
+      flush();
       sec = "weekly";
       continue;
     }
     if (/^daily( races?)?$/.test(n)) {
-      buf = [];
+      flush();
       sec = "daily";
       continue;
     }
     if (/^championships?( races?)?$/.test(n)) {
-      buf = [];
+      flush();
       sec = "champ";
       continue;
     }
     if (/^online races$/.test(n)) {
-      buf = [];
+      flush();
       sec = null;
       continue;
     }
@@ -746,6 +789,7 @@ export function parseLmuTools(html: string, nowMs: number): LmuToolsSchedule {
   const online = sections.weekly.concat(sections.daily, sections.champ);
   if (!online.length && !sections.special.length) throw new RaceParseError("lmutools");
   const off = detectToolsOffset(online, nowMs);
+  const overIn = (list: OnlineEntry[]) => list.filter((e) => e.over).length;
   const mk = (cat: Cat, e: OnlineEntry): Race => ({
     id: `${cat}-${slug(e.name)}`,
     cat,
@@ -797,6 +841,12 @@ export function parseLmuTools(html: string, nowMs: number): LmuToolsSchedule {
   return {
     fetchedAt: nowMs,
     offset: off,
+    over: {
+      weekly: overIn(sections.weekly),
+      daily: overIn(sections.daily),
+      champ: overIn(sections.champ),
+    },
+    missed,
     weekly: sections.weekly.map((e) => mk("weekly", e)),
     champ: sections.champ.map((e) => mk("champ", e)),
     daily,
@@ -870,6 +920,7 @@ export function combine(
     method: rc ? rc.method : prev ? prev.method : null,
     offset: rc ? rc.offset : prev ? prev.offset : null,
     extrasAt: lt ? lt.fetchedAt : prev?.extrasAt || 0,
+    over: lt ? lt.over : prev?.over,
     races,
   };
 }

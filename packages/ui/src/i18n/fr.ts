@@ -1047,6 +1047,8 @@ export const fr = {
   "races.levels.all": "Tous",
   "races.empty.daily": "Aucune course de ce niveau en ce moment.",
   "races.empty.cat": "Aucune course annoncée dans cette catégorie pour l'instant.",
+  "races.empty.over":
+    "Les courses de cette catégorie sont terminées pour l'instant ({n}). Les prochains départs s'afficheront dès que le site les publiera.",
   "races.start.add": "Me rappeler ce départ (Corde te prévient avant la course)",
   "races.start.remove": "Retirer ce départ de mes courses",
   "races.start.less": "Moins",
@@ -1124,6 +1126,10 @@ export const fr = {
   "races.unreadable.title": "La page de {site} n'a pas pu être lue",
   "races.unreadable.body":
     "Aucune course n'y a été reconnue : le site a peut-être changé. Une copie est gardée dans {file} (dossier de données) pour adapter Corde, qui ne relit plus cette page que toutes les 6 heures (ou quand tu touches « Actualiser »).",
+  "races.unreadable.partial":
+    "Les courses y sont, mais Corde n'a pas compris leurs horaires : le site a sans doute changé sa mise en page. Une copie est gardée dans {file} (dossier de données) pour adapter Corde, qui ne relit plus cette page que toutes les 6 heures (ou quand tu touches « Actualiser »).",
+  "races.unreadable.rc":
+    "RaceControl a un nouveau site depuis la mise à jour 1.5 du jeu, et Corde ne sait pas encore le lire : le planning affiché vient de lmu.tools, sans les images des courses. Une copie de la page est gardée dans {file} (dossier de données) pour adapter Corde, qui ne la relit plus que toutes les 6 heures (ou quand tu touches « Actualiser »).",
   "races.refused.title": "{site} demande aux programmes de ne pas lire sa page",
   "races.refused.body":
     "Corde respecte cette consigne (le fichier robots.txt du site) : elle ne lit pas cette page. Le planning affiché vient de l'autre source.",
@@ -1353,6 +1359,10 @@ export const fr = {
   // iPhone application (apps/mobile)
   "races.unreadable.bodyPhone":
     "Aucune course n'y a été reconnue : le site a peut-être changé. Ouvre le site pour vérifier, et signale-le sur la page du projet. Corde ne relit plus cette page que toutes les 6 heures (ou quand tu touches « Actualiser »).",
+  "races.unreadable.partialPhone":
+    "Les courses y sont, mais Corde n'a pas compris leurs horaires : le site a sans doute changé sa mise en page. Ouvre le site pour les voir, et signale-le sur la page du projet. Corde ne relit plus cette page que toutes les 6 heures (ou quand tu touches « Actualiser »).",
+  "races.unreadable.rcPhone":
+    "RaceControl a un nouveau site depuis la mise à jour 1.5 du jeu, et Corde ne sait pas encore le lire : le planning affiché vient de lmu.tools, sans les images des courses. Corde ne relit plus cette page que toutes les 6 heures (ou quand tu touches « Actualiser »).",
   "races.reminders.hintPhone":
     "Une notification de l'iPhone à chaque rappel, même application fermée ou téléphone verrouillé.",
   "races.off.bodyPhone":
