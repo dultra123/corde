@@ -44,12 +44,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
-        with:
-          node-version: 22
-
+      # Le Node du runner suffit (le script n'a aucune dépendance) : pas de setup-node, qui
+      # voudrait pnpm pour son cache.
       - name: Essais du script (réponses inventées)
-        run: node --test packaging/ios/asc-builds.test.mjs
+        run: |
+          node --version
+          node --test packaging/ios/asc-builds.test.mjs
 
       - name: Secrets App Store Connect présents ?
         if: env.ASC_READY != 'true'
