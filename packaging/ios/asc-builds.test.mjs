@@ -1,7 +1,7 @@
 // node --test packaging/ios/asc-builds.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rowsFrom, stateOf, table, verdict } from "./asc-builds.mjs";
+import { rowsFrom, stateOf, table, usageFrom, utc, verdict } from "./asc-builds.mjs";
 
 const build = (id, number, version, processing, internal, extra = {}) => ({
   data: {
@@ -40,7 +40,32 @@ test("a build is read with its version, number and both states", () => {
     },
   ]);
   assert.equal(stateOf(rows[0]), "proposé aux testeurs");
-  assert.match(table(rows)[2], /^\| 1\.16\.1 \| 51 \| 2026-12-15 05:47 \| VALID \| IN_BETA_TESTING \| 17\.0 \|$/);
+  assert.match(table(rows)[2], /^\| 1\.16\.1 \| 51 \| 2026-12-15 13:47 \| VALID \| IN_BETA_TESTING \| 17\.0 \| \? \| \? \|$/);
+  rows[0].usage = { installs: 1, sessions: 4 };
+  assert.match(table(rows)[2], /\| 1 \| 4 \|$/);
+});
+
+test("Apple's local time stamp is given in UTC", () => {
+  assert.equal(utc("2026-12-14T21:57:44-08:00"), "2026-12-15 05:57");
+  assert.equal(utc(null), "?");
+  assert.equal(utc("pas une date"), "?");
+});
+
+test("installs and sessions of a build are summed, and an odd answer is not guessed", () => {
+  const answer = {
+    data: [
+      {
+        dataPoints: [
+          { start: "2026-12-10", end: "2026-12-11", values: { installCount: 1, sessionCount: 3, crashCount: 0 } },
+          { start: "2026-12-11", end: "2026-12-12", values: { installCount: 0, sessionCount: 2 } },
+        ],
+      },
+    ],
+  };
+  assert.deepEqual(usageFrom(answer), { installs: 1, sessions: 5 });
+  assert.deepEqual(usageFrom({ data: [] }), { installs: 0, sessions: 0 });
+  assert.equal(usageFrom({}), null);
+  assert.equal(usageFrom(null), null);
 });
 
 test("an empty or odd answer gives no row and says so", () => {

@@ -117,13 +117,38 @@ export function verdict(rows, groups, expect) {
   return lines;
 }
 
+/** Apple date ses envois dans son propre fuseau (« …-08:00 ») : l'heure est rendue en UTC. */
+export function utc(stamp) {
+  const at = stamp ? new Date(stamp) : null;
+  return at && !Number.isNaN(at.getTime()) ? at.toISOString().replace("T", " ").slice(0, 16) : "?";
+}
+
+/**
+ * Installations et ouvertures d'un build, d'après `/v1/builds/{id}/metrics/betaBuildUsages` :
+ * des comptes, jamais des personnes. `null` si la réponse n'a pas la forme attendue.
+ */
+export function usageFrom(response) {
+  const points = (response?.data ?? []).flatMap((d) => d?.dataPoints ?? []);
+  if (!Array.isArray(response?.data)) return null;
+  let installs = 0;
+  let sessions = 0;
+  for (const p of points) {
+    installs += Number(p?.values?.installCount ?? 0);
+    sessions += Number(p?.values?.sessionCount ?? 0);
+  }
+  return { installs, sessions };
+}
+
 /** Tableau Markdown des builds. */
 export function table(rows) {
-  const out = ["| Version | Build | Envoyé (UTC) | Traitement | TestFlight interne | iOS minimum |", "|---|---|---|---|---|---|"];
+  const out = [
+    "| Version | Build | Envoyé (UTC) | Traitement | TestFlight interne | iOS minimum | Installations | Ouvertures |",
+    "|---|---|---|---|---|---|---|---|",
+  ];
   for (const r of rows) {
-    const when = r.uploaded ? r.uploaded.replace("T", " ").slice(0, 16) : "?";
+    const u = r.usage ?? null;
     out.push(
-      `| ${r.version} | ${r.build} | ${when} | ${r.processing} | ${r.expired ? "EXPIRED" : r.internal} | ${r.minOs ?? "?"} |`,
+      `| ${r.version} | ${r.build} | ${utc(r.uploaded)} | ${r.processing} | ${r.expired ? "EXPIRED" : r.internal} | ${r.minOs ?? "?"} | ${u ? u.installs : "?"} | ${u ? u.sessions : "?"} |`,
     );
   }
   return out;
@@ -177,10 +202,27 @@ async function main() {
     (await attempt("groupes de testeurs", notes, () =>
       api.list(`/v1/apps/${app.id}/betaGroups?fields[betaGroups]=isInternalGroup,hasAccessToAllBuilds&limit=50`),
     )) ?? [];
+  for (const row of rows) {
+    row.usage = await attempt(`usage du build ${row.build}`, notes, async () =>
+      usageFrom(await api.request("GET", `/v1/builds/${row.id}/metrics/betaBuildUsages?limit=200`)),
+    );
+  }
+
   const groups = [];
+  const states = new Map();
   for (const g of rawGroups.slice(0, 10)) {
+    // L'état d'invitation d'abord (« a accepté », « a installé ») ; à défaut, le seul compte.
     const testers = await attempt("testeurs d'un groupe", notes, async () => {
-      const list = await api.list(`/v1/betaGroups/${g.id}/betaTesters?fields[betaTesters]=inviteType&limit=200`);
+      let list;
+      try {
+        list = await api.list(`/v1/betaGroups/${g.id}/betaTesters?fields[betaTesters]=inviteType,state&limit=200`);
+      } catch {
+        list = await api.list(`/v1/betaGroups/${g.id}/betaTesters?fields[betaTesters]=inviteType&limit=200`);
+      }
+      for (const t of list) {
+        const state = t.attributes?.state ?? "état non donné";
+        states.set(state, (states.get(state) ?? 0) + 1);
+      }
       return list.length;
     });
     const hasNewest = wanted
@@ -203,6 +245,7 @@ async function main() {
     ...table(rows),
     "",
     `Groupes de testeurs : ${groups.filter((g) => g.internal).length} interne(s), ${groups.filter((g) => !g.internal).length} externe(s).`,
+    `Testeurs par état : ${[...states].map(([k, n]) => `${k} ${n}`).join(", ") || "aucun lu"}.`,
     "",
     ...verdict(rows, groups, args.expect ?? null).map((l) => `- ${l}`),
     ...notes.map((n) => `- (${n})`),
