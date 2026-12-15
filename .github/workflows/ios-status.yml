@@ -1,0 +1,78 @@
+# Où en sont, chez Apple, les builds envoyés vers TestFlight ? Lecture seule, une minute.
+#
+# « Upload succeeded » à la fin du workflow iOS dit seulement qu'Apple a reçu le fichier. Ce
+# workflow lit, avec la même clé d'API, l'état des derniers builds (traitement, TestFlight) et des
+# groupes de testeurs : voir packaging/ios/asc-builds.mjs. Il ne compile rien, n'envoie rien, ne
+# crée ni ne révoque rien.
+#
+# Le journal est public : le script ne demande à Apple ni nom, ni e-mail, ni nom de groupe.
+#
+# Lancé à la main (Actions → « iOS — état des builds » → Run workflow), ou quand le script change.
+name: iOS — état des builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "packaging/ios/**"
+      - ".github/workflows/ios-status.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-status
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  etat:
+    name: Builds chez Apple (lecture seule)
+    # Jamais sur un fork (pas de secrets), et seulement depuis `main`.
+    if: github.repository == 'dultra123/corde' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BUNDLE_ID: io.github.dultra123.corde
+      ASC_READY: ${{ secrets.APPSTORE_API_KEY != '' && secrets.APPSTORE_API_KEY_ID != '' && secrets.APPSTORE_API_ISSUER_ID != '' && secrets.APPLE_TEAM_ID != '' }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+
+      - name: Essais du script (réponses inventées)
+        run: node --test packaging/ios/asc-builds.test.mjs
+
+      - name: Secrets App Store Connect présents ?
+        if: env.ASC_READY != 'true'
+        run: |
+          echo "::notice::secrets App Store Connect absents : rien à lire."
+
+      # La clé .p8 est écrite dans un dossier temporaire du runner, jamais affichée.
+      - name: Clé d'API App Store Connect (fichier temporaire)
+        if: env.ASC_READY == 'true'
+        env:
+          APPSTORE_API_KEY: ${{ secrets.APPSTORE_API_KEY }}
+          APPSTORE_API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          APPSTORE_API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash apps/mobile/scripts/asc-key.sh "$RUNNER_TEMP/asc"
+
+      - name: État des builds
+        if: env.ASC_READY == 'true'
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")"
+          node packaging/ios/asc-builds.mjs --bundle-id "$BUNDLE_ID" --expect "$version"
+
+      - name: Effacer la clé
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
