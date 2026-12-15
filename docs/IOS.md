@@ -279,6 +279,11 @@ Tout se fait dans un navigateur, sans Mac.
    de **testeurs internes**, s'y ajouter, puis installer l'application **TestFlight** sur l'iPhone et
    accepter l'invitation : Corde s'installe.
 
+**Le build n'apparaît pas dans TestFlight ?** « Upload succeeded » dit seulement qu'Apple a reçu le
+fichier. GitHub → **Actions** → **iOS — état des builds** → **Run workflow** lit en une minute, sans rien
+envoyer ni modifier, où en sont les derniers builds chez Apple (traités ou non, proposés aux testeurs ou
+non, installés ou non) et si le groupe de testeurs les reçoit.
+
 Si le job **« Clé d'API (script et secrets) »** échoue, un secret est mal collé : son message dit lequel
 et pourquoi (« on dirait un identifiant », « pas de ligne END »…), sans jamais afficher la valeur. Corriger
 le secret (GitHub → Settings → Secrets and variables → Actions → le crayon à droite du nom → coller la

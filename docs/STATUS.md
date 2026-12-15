@@ -297,6 +297,16 @@
     - **Publication de la 1.16.1 (`95d661f`), relue jusqu'au bout le 15 déc.** : CI principale
       verte, release `v1.16.1` (installeur Windows, archives et images du serveur, `latest.json`) ;
       Android vert ; iOS vert — « Corde 1.16.1 (51) pour TestFlight », « Upload succeeded ».
+    - **15 déc. au soir, « j'ai pas la version pour téléphone »** (propriétaire). « Upload
+      succeeded » ne dit que la réception du fichier : ajout d'un contrôle **en lecture seule** de
+      l'état des builds chez Apple (`.github/workflows/ios-status.yml`,
+      `packaging/ios/asc-builds.mjs`, hors de `apps/mobile/` pour ne pas relancer d'envoi ; ni nom
+      ni e-mail demandés à Apple, le journal étant public). Résultat : **1.16.1 (51) traité
+      (`VALID`) et proposé aux testeurs (`IN_BETA_TESTING`)** ; un groupe interne, un testeur
+      (état `INSTALLED`), distribution automatique, le groupe a ce build. **1.16.0 (50) : 1
+      installation, 22 ouvertures** — la relance du 10 déc. lui était donc bien arrivée. Usage du
+      build 51 non lu (401 sur cette seule requête). Rien ne retient donc le build côté Apple ;
+      reste à voir ce qu'affiche TestFlight sur son iPhone. PC toujours non relié.
     **Suivi du 8 décembre au soir (vérification programmée, propriétaire absent, PC non relié) →
     version 1.15.1.**
     - **Faits** : la 1.5 du jeu est sortie (notes officielles : « All new RaceControl.gg website
