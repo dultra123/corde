@@ -307,6 +307,23 @@
       installation, 22 ouvertures** — la relance du 10 déc. lui était donc bien arrivée. Usage du
       build 51 non lu (401 sur cette seule requête). Rien ne retient donc le build côté Apple ;
       reste à voir ce qu'affiche TestFlight sur son iPhone. PC toujours non relié.
+    - **15 déc., 22 h 53 : 1.16.1 installée sur l'iPhone, « plus rien ne s'affiche »**. Cause lue
+      sur lmu.tools à 21 h 48 UTC : « The published week ended 15 Dec, 09:55. New slots appear
+      here once the next week is published. » — **les 4 cartes hebdo et les 10 quotidiennes
+      disent « Ran every N min », aucun horaire**. Même chose le mardi 8 déc. : chaque mardi
+      après 09 h 55 UTC, lmu.tools n'a plus de course à venir jusqu'à sa publication suivante
+      (délai inconnu ; le 8 au soir ce n'était pas fait). RaceControl étant illisible, Corde n'a
+      alors **aucune source** : la page ne peut que le dire (1.16.1 : « terminées pour
+      l'instant » par catégorie ; pas encore vu sur son téléphone).
+    - **Autres calendriers publics regardés le 15 déc. au soir** : `lmuportal.com` a la semaine du
+      15 au 21 déc. mais sa page est vide sans JavaScript (données chargées derrière la page :
+      hors règle) ; `bop-tourism.com/weekly-races` a la semaine en cours en texte (quotidiennes
+      par niveau, « Every 48 min », départs du jour en UTC, spécial avec tous ses départs) mais
+      ses conditions n'accueillent que les lectures page par page pour répondre à une question
+      et interdisent l'extraction automatique : **pas sans l'accord de son auteur**. L'interface
+      locale du jeu (184 adresses relevées le 9 déc.) n'a rien sur le planning en ligne.
+      **Décision à prendre par le propriétaire** : demander cet accord, ou accepter le trou du
+      mardi. Idée de repli sans source : un rappel saisi à la main.
     **Suivi du 8 décembre au soir (vérification programmée, propriétaire absent, PC non relié) →
     version 1.15.1.**
     - **Faits** : la 1.5 du jeu est sortie (notes officielles : « All new RaceControl.gg website
